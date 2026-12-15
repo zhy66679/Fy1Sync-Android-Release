@@ -1,0 +1,366 @@
+import { StrictMode } from 'react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { StreamSyncerBridge } from '../../electron/contracts'
+import type { FeatureEvent } from '../../electron/featureContracts'
+import { createEmptyWorkspaceSlots, type WorkspaceSnapshot } from '../../electron/workspaceContracts'
+import { apiClient } from '../app/apiClient'
+import { Session } from '../app/session'
+import { SessionProvider } from '../app/SessionContext'
+import { SETTINGS_KEY, loadSettings } from '../app/settings'
+import { primeMediaElement } from '../test/setup'
+import { StartWindow } from './StartWindow'
+import { Studio } from './Studio'
+import { resetSavedRooms } from './savedRooms'
+
+const sessions: Session[] = []
+const featureListeners = new Set<(event: FeatureEvent) => void>()
+
+function makeSession(): Session {
+  const session = new Session({ createSampler: () => null })
+  sessions.push(session)
+  return session
+}
+
+function makeWorkspace(overrides: Partial<WorkspaceSnapshot> = {}): WorkspaceSnapshot {
+  return {
+    mode: 'split',
+    startOpen: true,
+    playerOpen: false,
+    playerPresented: false,
+    restoring: false,
+    restoreProblem: null,
+    slots: createEmptyWorkspaceSlots(),
+    ...overrides,
+  }
+}
+
+beforeEach(() => {
+  featureListeners.clear()
+  vi.stubGlobal('streamSyncer', {
+    invoke: vi.fn(async (method: string) => {
+      if (method === 'getWorkspaceState') return { ok: true, value: makeWorkspace() }
+      if (method === 'getToolsStatus') return { ok: true, value: { tools: [], fixturesAvailable: false } }
+      if (method === 'getEmbeddedLogin') return { ok: true, value: null }
+      if (method === 'loginStatus') return { ok: true, value: { douyu: { loggedIn: false }, youtube: { loggedIn: false }, bilibili: { loggedIn: false }, huya: { loggedIn: false } } }
+      if (method === 'reportPlayerReady') return { ok: true, value: [] }
+      if (method === 'reportPlayerWorkspace') return { ok: true, value: makeWorkspace({ playerOpen: true }) }
+      if (method === 'presentPlayerWindow') return { ok: true, value: makeWorkspace({ playerOpen: true, playerPresented: true }) }
+      if (method === 'completePlayerCommand') return { ok: true, value: { accepted: true } }
+      return { ok: true, value: {} }
+    }) as StreamSyncerBridge['invoke'],
+    subscribeDanmaku: () => () => {},
+    subscribeFeatures: (listener) => {
+      featureListeners.add(listener)
+      return () => { featureListeners.delete(listener) }
+    },
+    subscribeEmbeddedLogin: () => () => {},
+  } satisfies StreamSyncerBridge)
+})
+
+afterEach(() => {
+  cleanup()
+  resetSavedRooms()
+  while (sessions.length > 0) sessions.pop()?.dispose()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+describe('decoupled Start Menu and Player windows', () => {
+  it('validates input locally before dispatching to Player and reflects live player slot state', async () => {
+    const featureSpy = vi.spyOn(apiClient, 'feature')
+    render(<SessionProvider session={makeSession()}><StartWindow /></SessionProvider>)
+
+    expect(screen.getByRole('heading', { name: '添加直播间' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '设置' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^CS2 赛程/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '收藏夹' })).toBeInTheDocument()
+
+    // Invalid URL fails locally without creating a player window.
+    fireEvent.click(screen.getByRole('radio', { name: /^画面/ }))
+    const field = screen.getByRole('textbox', { name: '直播间链接' })
+    fireEvent.change(field, { target: { value: 'https://live.bilibili.com/' } })
+    fireEvent.click(screen.getByRole('button', { name: '添加' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('哔哩哔哩链接缺少房间号')
+    expect(featureSpy).not.toHaveBeenCalledWith('dispatchPlayerAction', expect.anything())
+
+    // Valid stream dispatches to Player Window.
+    featureSpy.mockImplementation(async (method, args) => {
+      if (method === 'dispatchPlayerAction') return { ok: true, value: { ok: true } } as never
+      if (method === 'getWorkspaceState') return { ok: true, value: makeWorkspace() } as never
+      return { ok: true, value: args } as never
+    })
+    fireEvent.change(field, { target: { value: 'https://www.douyu.com/6979222' } })
+    fireEvent.click(screen.getByRole('button', { name: '添加' }))
+    await waitFor(() => expect(featureSpy).toHaveBeenCalledWith('dispatchPlayerAction', {
+      kind: 'load-input',
+      role: 'official',
+      input: 'https://www.douyu.com/6979222',
+    }))
+
+    // Live workspace updates from main update slot cards and show the switch-to-player pill.
+    const nextSlots = createEmptyWorkspaceSlots()
+    nextSlots.official = {
+      ...nextSlots.official,
+      status: 'ready',
+      firstFrame: true,
+      descriptor: {
+        kind: 'hls',
+        url: 'app://app/buffer/official/index.m3u8',
+        input: 'https://www.douyu.com/6979222',
+        label: '斗鱼 6979222',
+        loop: false,
+        viaProxy: false,
+        platform: 'douyu',
+        sourceRoom: '6979222',
+      },
+    }
+    act(() => {
+      for (const listener of featureListeners) {
+        listener({ topic: 'workspace', data: makeWorkspace({ playerOpen: true, playerPresented: true, slots: nextSlots }) })
+      }
+    })
+    expect(screen.getByText('斗鱼 6979222')).toBeInTheDocument()
+    const switchButtons = screen.getAllByRole('button', { name: '切换到播放画面' })
+    expect(switchButtons.length).toBeGreaterThanOrEqual(1)
+    fireEvent.click(switchButtons[0]!)
+    expect(featureSpy).toHaveBeenCalledWith('openPlayerWindow', undefined)
+  })
+
+  it('supports login-and-retry directly inside Start Menu when player reports login-required', async () => {
+    const featureSpy = vi.spyOn(apiClient, 'feature').mockImplementation(async (method) => {
+      if (method === 'getWorkspaceState') return { ok: true, value: makeWorkspace() } as never
+      if (method === 'dispatchPlayerAction') return { ok: true, value: { ok: true } } as never
+      return { ok: true, value: {} } as never
+    })
+    const loginSpy = vi.spyOn(apiClient, 'login').mockResolvedValue({ ok: true, value: { platform: 'bilibili', cookieCount: 2, authKeysPresent: ['SESSDATA'], expiresAt: null, hasSessionCookies: true } } as never)
+
+    render(<SessionProvider session={makeSession()}><StartWindow /></SessionProvider>)
+    fireEvent.click(screen.getByRole('radio', { name: /^画面/ }))
+
+    const failedSlots = createEmptyWorkspaceSlots()
+    failedSlots.official = {
+      ...failedSlots.official,
+      problem: { message: '需要登录哔哩哔哩', code: 'login-required', platform: 'bilibili' },
+      login: 'bilibili',
+    }
+    act(() => {
+      for (const listener of featureListeners) {
+        listener({ topic: 'workspace', data: makeWorkspace({ playerOpen: true, playerPresented: false, slots: failedSlots }) })
+      }
+    })
+
+    const btn = await screen.findByRole('button', { name: '登录哔哩哔哩并重试' })
+    fireEvent.click(btn)
+    await waitFor(() => expect(loginSpy).toHaveBeenCalledWith('bilibili'))
+    await waitFor(() => expect(featureSpy).toHaveBeenCalledWith('dispatchPlayerAction', { kind: 'retry', role: 'official' }))
+  })
+
+  it('renders Player in split mode without auto-opening Intake, exposes 开始菜单 button, and executes queued workspace commands', async () => {
+    const session = makeSession()
+    const queuedCommand = {
+      id: 'cmd-1',
+      action: { kind: 'load-input' as const, role: 'official' as const, input: '/test-sources/official.mp4' },
+    }
+    const featureSpy = vi.spyOn(apiClient, 'feature').mockImplementation(async (method) => {
+      if (method === 'reportPlayerReady') return { ok: true, value: [queuedCommand] } as never
+      if (method === 'presentPlayerWindow') return { ok: true, value: makeWorkspace({ playerOpen: true, playerPresented: true }) } as never
+      if (method === 'completePlayerCommand') return { ok: true, value: { accepted: true } } as never
+      if (method === 'reportPlayerWorkspace') return { ok: true, value: makeWorkspace({ playerOpen: true, playerPresented: true }) } as never
+      if (method === 'openStartMenu') return { ok: true, value: makeWorkspace({ startOpen: true, playerOpen: true }) } as never
+      return { ok: true, value: {} } as never
+    })
+
+    render(<SessionProvider session={session}><Studio windowMode="split" /></SessionProvider>)
+
+    // Intake overlay does not auto-open in split mode.
+    expect(screen.queryByRole('dialog', { name: '添加直播间' })).toBeNull()
+
+    // Topbar exposes the Start Menu shortcut.
+    fireEvent.click(screen.getByRole('button', { name: '开始菜单' }))
+    expect(featureSpy).toHaveBeenCalledWith('openStartMenu', undefined)
+
+    // Queued load-input executes, presents the player window, and completes the command once ready.
+    await waitFor(() => expect(featureSpy).toHaveBeenCalledWith('presentPlayerWindow', undefined))
+    await act(async () => {
+      primeMediaElement(session.engine.element('official'))
+      session.flush()
+    })
+    await waitFor(() => expect(featureSpy).toHaveBeenCalledWith('completePlayerCommand', { id: 'cmd-1', ok: true }))
+    expect(featureSpy).toHaveBeenCalledWith('reportPlayerWorkspace', expect.objectContaining({
+      slots: expect.objectContaining({
+        official: expect.objectContaining({ status: 'ready' }),
+      }),
+    }))
+  })
+
+  it('executes a queued command exactly once under React StrictMode double-mount', async () => {
+    const session = makeSession()
+    const queuedCommand = {
+      id: 'cmd-strict-1',
+      action: { kind: 'load-input' as const, role: 'official' as const, input: '/test-sources/official.mp4' },
+    }
+    let completed = false
+    const featureSpy = vi.spyOn(apiClient, 'feature').mockImplementation(async (method) => {
+      if (method === 'reportPlayerReady') return { ok: true, value: completed ? [] : [queuedCommand] } as never
+      if (method === 'presentPlayerWindow') return { ok: true, value: makeWorkspace({ playerOpen: true, playerPresented: true }) } as never
+      if (method === 'completePlayerCommand') {
+        completed = true
+        return { ok: true, value: { accepted: true } } as never
+      }
+      if (method === 'reportPlayerWorkspace') return { ok: true, value: makeWorkspace({ playerOpen: true, playerPresented: true }) } as never
+      return { ok: true, value: {} } as never
+    })
+
+    render(
+      <StrictMode>
+        <SessionProvider session={session}><Studio windowMode="split" /></SessionProvider>
+      </StrictMode>,
+    )
+
+    await waitFor(() => expect(featureSpy).toHaveBeenCalledWith('presentPlayerWindow', undefined))
+    await act(async () => {
+      primeMediaElement(session.engine.element('official'))
+      session.flush()
+    })
+    await waitFor(() => expect(featureSpy).toHaveBeenCalledWith('completePlayerCommand', { id: 'cmd-strict-1', ok: true }))
+    const completions = featureSpy.mock.calls.filter(([method]) => method === 'completePlayerCommand')
+    expect(completions).toHaveLength(1)
+  })
+
+  it('preserves concurrent distinct setting and shortcut updates across two window sessions sharing localStorage', () => {
+    localStorage.removeItem(SETTINGS_KEY)
+    const startSession = makeSession()
+    const playerSession = makeSession()
+
+    // Start Menu toggles preferAdaptive & rebinds togglePlayback; before a storage event reaches Player,
+    // Player adjusts commentary volume & rebinds toggleFullscreen (including taking a conflicting key while
+    // preserving the other window's second binding on the previous owner).
+    startSession.updateSettings({ preferAdaptive: false, shortcuts: { togglePlayback: ['Space', 'KeyP'] } })
+    playerSession.setVolume('commentary', 0.4)
+    playerSession.updateSettings({ shortcuts: { toggleFullscreen: ['Space'] } })
+
+    const stored = loadSettings()
+    expect(stored.preferAdaptive).toBe(false)
+    expect(stored.volume.commentary).toBe(0.4)
+    expect(stored.shortcuts.togglePlayback).toEqual(['KeyP'])
+    expect(stored.shortcuts.toggleFullscreen).toEqual(['Space'])
+    expect(playerSession.settings.preferAdaptive).toBe(false)
+    localStorage.removeItem(SETTINGS_KEY)
+  })
+
+  it('allows cancel-load before playerOpen and allows retry during buffer reconnecting while local busy is active', async () => {
+    let bufferListener: ((state: import('../../electron/bufferManager').BufferState) => void) | undefined
+    vi.spyOn(apiClient, 'subscribeBuffer').mockImplementation((listener) => {
+      bufferListener = listener
+      return () => { bufferListener = undefined }
+    })
+    const pendingLoad: Array<(value: { ok: true; value: { ok: boolean } }) => void> = []
+    const featureSpy = vi.spyOn(apiClient, 'feature').mockImplementation((method, args) => {
+      if (method === 'getWorkspaceState') return Promise.resolve({ ok: true, value: makeWorkspace() } as never)
+      if (method === 'dispatchPlayerAction' && (args as { kind?: string })?.kind === 'load-input') {
+        return new Promise(resolve => { pendingLoad.push(resolve as never) }) as never
+      }
+      if (method === 'dispatchPlayerAction') return Promise.resolve({ ok: true, value: { ok: true } } as never)
+      return Promise.resolve({ ok: true, value: {} } as never)
+    })
+
+    const session = makeSession()
+    render(<SessionProvider session={session}><StartWindow /></SessionProvider>)
+    fireEvent.click(screen.getByRole('radio', { name: /^画面/ }))
+    const field = screen.getByRole('textbox', { name: '直播间链接' })
+    fireEvent.change(field, { target: { value: 'https://www.douyu.com/6979222' } })
+    fireEvent.click(screen.getByRole('button', { name: '添加' }))
+
+    // Even before playerOpen becomes true, clicking 取消载入 dispatches cancel-load so queued commands abort.
+    fireEvent.click(await screen.findByRole('button', { name: '取消载入' }))
+    await waitFor(() => expect(featureSpy).toHaveBeenCalledWith('dispatchPlayerAction', { kind: 'cancel-load', role: 'official' }))
+    pendingLoad.splice(0).forEach(resolve => resolve({ ok: true, value: { ok: false } }))
+
+    // Start another load while playerOpen is true and buffer enters reconnecting: 重试 must still dispatch retry.
+    fireEvent.change(field, { target: { value: 'https://www.douyu.com/6979222' } })
+    fireEvent.click(screen.getByRole('button', { name: '添加' }))
+    act(() => {
+      for (const listener of featureListeners) {
+        listener({ topic: 'workspace', data: makeWorkspace({ playerOpen: true, playerPresented: false }) })
+      }
+      bufferListener?.({
+        role: 'official',
+        state: 'reconnecting',
+        seconds: 0,
+        attempt: 1,
+        failure: { stage: 'stall', code: 'upstream-stalled', message: '拉流中断，正在重试' },
+      })
+    })
+    const retryBtn = await screen.findByRole('button', { name: '重试' })
+    expect(retryBtn).toBeEnabled()
+    fireEvent.click(retryBtn)
+    await waitFor(() => expect(featureSpy).toHaveBeenCalledWith('dispatchPlayerAction', { kind: 'retry', role: 'official' }))
+    pendingLoad.splice(0).forEach(resolve => resolve({ ok: true, value: { ok: true } }))
+  })
+
+  it('does not reload a redacted RTMP origin-only descriptor from workspace snapshot on retry', async () => {
+    const featureSpy = vi.spyOn(apiClient, 'feature').mockImplementation(async (method) => {
+      if (method === 'getWorkspaceState') return { ok: true, value: makeWorkspace() } as never
+      return { ok: true, value: { ok: true } } as never
+    })
+    render(<SessionProvider session={makeSession()}><StartWindow /></SessionProvider>)
+    fireEvent.click(screen.getByRole('radio', { name: /^画面/ }))
+
+    const rtmpSlots = createEmptyWorkspaceSlots()
+    rtmpSlots.official = {
+      ...rtmpSlots.official,
+      status: 'error',
+      descriptor: {
+        kind: 'hls',
+        url: 'app://app/buffer/official/index.m3u8',
+        input: 'rtmps://edge.example.com:8443/',
+        label: 'RTMP 主舞台',
+        loop: false,
+        viaProxy: false,
+        platform: 'direct',
+      },
+      problem: { message: 'RTMP 连接中断', code: 'connection-failed' },
+    }
+    act(() => {
+      for (const listener of featureListeners) {
+        listener({ topic: 'workspace', data: makeWorkspace({ playerOpen: false, playerPresented: false, slots: rtmpSlots }) })
+      }
+    })
+    const retryBtn = await screen.findByRole('button', { name: '重试' })
+    fireEvent.click(retryBtn)
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(featureSpy).not.toHaveBeenCalledWith('dispatchPlayerAction', expect.objectContaining({ kind: 'load-input' }))
+  })
+
+  it('hosts saved-room live notices and session notices in the unified top-right bar and syncs system notice preference', async () => {
+    const featureSpy = vi.spyOn(apiClient, 'feature')
+    const session = makeSession()
+    render(<SessionProvider session={session}><StartWindow /></SessionProvider>)
+
+    expect(featureSpy).toHaveBeenCalledWith('setSavedRoomSystemNotice', { enabled: session.snapshot.settings.savedRoomSystemNotice })
+
+    act(() => {
+      for (const listener of featureListeners) {
+        listener({
+          topic: 'saved-room-live',
+          data: {
+            id: 'fav-1',
+            platform: 'douyu',
+            name: '收藏主播',
+            title: '决赛直播中',
+            avatarUrl: null,
+            url: 'https://www.douyu.com/6657',
+            at: Date.now(),
+          },
+        })
+      }
+      session.notice('warn', '暂未对上，若两路差几十秒请多播一会儿再试')
+      session.flush()
+    })
+
+    const region = screen.getByRole('region', { name: '通知栏' })
+    expect(region).toContainElement(screen.getByRole('status', { name: '收藏主播（斗鱼）已开播' }))
+    expect(region).toHaveTextContent('暂未对上，若两路差几十秒请多播一会儿再试')
+  })
+})

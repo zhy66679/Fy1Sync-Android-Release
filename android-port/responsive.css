@@ -1,0 +1,469 @@
+/* The root participates in zoom negotiation even for nested scroll panels.
+   Allow scrolling in both directions; leave sliders' own touch rules intact. */
+html[data-fy1-android] {
+  touch-action: pan-x pan-y;
+}
+
+/* Keep the desktop controls in their original order, but let the Android
+   viewport scroll when a keyboard or short landscape window reduces height. */
+html[data-fy1-android] .studio .intake[role='dialog'] {
+  overflow-y: auto;
+  overflow-x: hidden;
+  align-items: safe center;
+  padding-block-start: 58px;
+  background: radial-gradient(75% 68% at 20% 8%, var(--appearance-glow, #342832) 0%, transparent 72%), #101517;
+}
+
+html[data-fy1-android] .studio {
+  --android-accent: #ffaec8;
+  --android-on-accent: #11171c;
+  --android-surface: #262027;
+  color-scheme: dark;
+}
+
+html[data-fy1-android] .studio .intake-heading {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+html[data-fy1-android] .studio .intake-title-block {
+  min-width: 0;
+}
+
+html[data-fy1-android] .studio .intake-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 10px;
+  color: var(--android-accent);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+html[data-fy1-android] .studio .intake-brand svg { width: 26px; height: 26px; }
+html[data-fy1-android] .studio .intake-lead { margin-top: 8px; color: #c2ccc8; }
+
+html[data-fy1-android] .studio .intake-compose {
+  gap: 12px;
+  padding: 12px;
+  border-radius: 20px;
+  border: 1px solid #344343;
+  background: var(--android-surface);
+}
+
+html[data-fy1-android] .studio .intake :is(.slot, .intake-field, .intake-find) {
+  border-radius: 14px;
+}
+
+html[data-fy1-android] .studio .intake .slot[data-selected='true'] {
+  background: var(--appearance-selected, #3b2f38);
+  box-shadow: inset 0 0 0 1px var(--appearance-line, #bc8397);
+}
+
+html[data-fy1-android] .studio .intake-field {
+  padding: 3px;
+  border: 1px solid #536964;
+  background: #121c1d;
+  gap: 4px;
+}
+
+html[data-fy1-android] .studio .intake-field:focus-within { border-color: var(--android-accent); }
+html[data-fy1-android] .studio .intake-field input { padding-inline: 8px 0; }
+html[data-fy1-android] .studio .intake-go {
+  width: auto;
+  min-width: 52px;
+  min-height: 44px;
+  padding-inline: 8px;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 11px;
+  font-weight: 650;
+}
+
+html[data-fy1-android] .studio .intake-go:not(:disabled) {
+  background: var(--android-accent);
+  color: var(--android-on-accent);
+}
+
+html[data-fy1-android] .studio .intake-go .icon { width: 14px; height: 14px; }
+html[data-fy1-android] .studio .intake-paste {
+  min-height: 44px;
+  padding-inline: 6px;
+  flex: none;
+  color: var(--android-accent);
+}
+
+html[data-fy1-android] .studio .intake-paste-hint { color: #b1c6bd; }
+html[data-fy1-android] .studio .intake-restore { min-height: 44px; }
+html[data-fy1-android] .studio .intake-find .icon { color: var(--android-accent); }
+html[data-fy1-android] .studio .timeline-played { background: var(--android-accent); }
+html[data-fy1-android] .studio .theater-empty .btn-glass {
+  min-height: 48px;
+  border-radius: 24px;
+  padding-inline: 20px;
+  color: var(--android-on-accent);
+  background: var(--android-accent);
+}
+
+html[data-fy1-android] .studio .timeline-track {
+  min-height: 44px;
+}
+
+html[data-fy1-android] .studio .timeline-track input {
+  height: 100%;
+  touch-action: none;
+}
+
+html[data-fy1-android] .studio .android-timeline-thumb {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--android-accent);
+  box-shadow: 0 1px 5px #000;
+  pointer-events: none;
+}
+
+html[data-fy1-android] .studio .android-timeline-preview {
+  position: absolute;
+  bottom: calc(50% + 9px);
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #192b28;
+  color: #e1f9ed;
+  border: 1px solid #536964;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+html[data-fy1-android] .studio .android-timeline-status {
+  white-space: nowrap;
+  color: #d1dcd8;
+}
+
+html[data-fy1-android] .studio .android-rewind {
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: 12px;
+  background: #243531;
+  color: #ddf5e9;
+  white-space: nowrap;
+}
+
+html[data-fy1-android] .studio .timeline button.live-tag {
+  min-width: 60px;
+  justify-content: center;
+  background: #264239;
+  color: #d9ffed;
+}
+
+@media (max-width: 600px) and (min-height: 421px) {
+  html[data-fy1-android] .studio .timeline:has(.timeline-track) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  html[data-fy1-android] .studio .timeline-meta .android-timeline-status {
+    margin-inline-end: auto;
+  }
+}
+
+html[data-fy1-android] .studio :is(.live-tag, .volume-mute, .volume input, .dock-right .icon-btn, .dm-toggle) {
+  min-height: 44px;
+}
+
+html[data-fy1-android] .studio .volume input {
+  touch-action: none;
+}
+
+html[data-fy1-android] .notice-center {
+  --notice-top: var(--player-top-inset, 0px);
+  padding-inline: 8px;
+}
+
+/* The player rack is a top-layer popover, so z-index on the transport
+   cannot protect its hit targets. Limit the scrollport to the actual
+   gap between the header and dock, including when both streams load. */
+html[data-fy1-android] .notice-center[data-android-player] {
+  --notice-bottom: max(var(--player-bottom-inset, 0px), env(safe-area-inset-bottom, 0px));
+  --notice-side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px), 12px);
+  inset-inline: var(--notice-side);
+  margin-inline: auto;
+  max-width: min(300px, calc(100vw - 2 * var(--notice-side)));
+  max-height: max(0px, calc(100dvh - var(--notice-top) - var(--notice-bottom) - 4px));
+  padding: 0;
+  gap: 4px;
+  align-items: center;
+}
+
+html[data-fy1-android] .notice-center[data-android-player] .toast {
+  gap: 5px;
+  width: max-content;
+  max-width: 100%;
+  padding: 0 0 0 9px;
+  font-size: 12px;
+  line-height: 1.35;
+  border-width: 1px;
+  border-color: rgb(255 255 255 / 26%);
+  border-radius: 10px;
+  background: rgb(22 25 30 / 96%);
+  box-shadow: none;
+}
+
+html[data-fy1-android] .notice-center[data-android-player] .toast:not(:has(.toast-dismiss)) {
+  padding: 8px 9px;
+}
+html[data-fy1-android] .notice-center[data-android-player] .toast.is-warn {
+  border-color: rgb(232 171 87 / 42%);
+}
+html[data-fy1-android] .notice-center[data-android-player] .toast.is-error {
+  border-color: rgb(255 129 129 / 45%);
+}
+html[data-fy1-android] .notice-center[data-android-player] .toast .notice-time {
+  height: 1px;
+}
+
+html[data-fy1-android] .notice-center[data-android-player] .toast .toast-dismiss {
+  width: 44px;
+  height: 44px;
+}
+
+/* The fullscreen source chips already show that playback loaded. Keep
+   the normal live announcement, but don't cover the video with a duplicate.
+   Warnings/errors stay visible and dismissible. */
+html[data-fy1-android] .studio:fullscreen .notice-center[data-android-player] [data-presentation='source-ready'] {
+  display: none;
+}
+html[data-fy1-android] .studio:fullscreen .notice-ghost-layer [data-presentation='source-ready'] {
+  visibility: hidden;
+}
+html[data-fy1-android] .studio:fullscreen:has(.theater[data-chrome='off']) .notice-center[data-android-player] {
+  --notice-top: max(6px, env(safe-area-inset-top, 0px));
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  html[data-fy1-android] .studio .intake[role='dialog'] {
+    padding: 50px 16px 16px;
+  }
+  html[data-fy1-android] .studio :is(.intake-body, .intake-compose) {
+    gap: 14px;
+    min-width: 0;
+  }
+  html[data-fy1-android] .studio .intake-title {
+    font-size: clamp(24px, 8vw, 36px);
+  }
+  html[data-fy1-android] .studio .intake-ask {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  html[data-fy1-android] .studio .intake-field input {
+    height: 48px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 400px) {
+  html[data-fy1-android] .studio .dock {
+    padding-inline: 8px;
+  }
+  html[data-fy1-android] .studio .dock-row[data-fold='three'] .dock-left {
+    width: 100%;
+    gap: 8px;
+  }
+  html[data-fy1-android] .studio .dock-row[data-fold='three'] .volumes {
+    flex: 1;
+    gap: 6px;
+  }
+  html[data-fy1-android] .studio .dock-row[data-fold='three'] .volume {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  html[data-fy1-android] .studio .dock-row[data-fold='three'] .volume input {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 540px) {
+  html[data-fy1-android] .studio .dock-row:not([data-fold='none']) .dock-center {
+    flex-wrap: wrap;
+  }
+  html[data-fy1-android] .studio .align-more {
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  html[data-fy1-android] .studio .topbar {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 8px 8px 16px;
+  }
+  html[data-fy1-android] .studio :is(.topbar-sources, .topbar-tools) {
+    display: contents;
+  }
+  html[data-fy1-android] .studio .topbar-chips {
+    flex: 0 0 100%;
+    order: -1;
+  }
+  html[data-fy1-android] .studio .topbar-chips > .chip-wrap {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  html[data-fy1-android] .studio .topbar-chips .chip {
+    width: 100%;
+  }
+  html[data-fy1-android] .studio .topbar > :is(.topbar-sources, .topbar-tools) > .icon-btn {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+  html[data-fy1-android] .sheet .notice-center {
+    --notice-top: 62px;
+  }
+  html[data-fy1-android] .studio .sheet.is-wide:has(> .settings) {
+    width: calc(100% - 16px);
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+  html[data-fy1-android] .studio .settings-header-bar {
+    flex: none;
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  html[data-fy1-android] .studio :is(.settings-tabs, .settings-body[aria-label='通用'] .side-nav) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  html[data-fy1-android] .studio :is(.settings-tabs, .settings-body[aria-label='通用'] .side-nav) [role='tab'] {
+    flex: none;
+    width: auto;
+    white-space: nowrap;
+  }
+  html[data-fy1-android] .studio .settings-body[aria-label='通用'] > .side-tabs {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  html[data-fy1-android] .studio .settings-body[aria-label='通用'] .side-nav {
+    padding: 6px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  html[data-fy1-android] .studio .settings-body[aria-label='通用'] .side-nav [role='tablist'] {
+    flex-direction: row;
+    width: max-content;
+  }
+  html[data-fy1-android] .studio .settings .settings-page {
+    padding-inline: 12px;
+  }
+}
+
+@media (min-width: 840px) and (min-height: 520px) {
+  html[data-fy1-android] .studio .intake-body {
+    width: min(100%, clamp(900px, 84vw, 1200px));
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  html[data-fy1-android] .studio .intake-body > :is(.intake-heading, .intake-foot) {
+    grid-column: 1 / -1;
+  }
+  /* Retry messages can appear before either card in DOM order. Reserve the
+     shared card row, then let each message flow in the source column only. */
+  html[data-fy1-android] .studio .intake-heading { grid-row: 1; }
+  html[data-fy1-android] .studio .intake-compose { grid-area: 2 / 1; }
+  html[data-fy1-android] .studio .intake-body > :is(.intake-error, .source-issue) {
+    grid-column: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  html[data-fy1-android] .studio .intake-body > .source-issue button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  html[data-fy1-android] .studio .intake-actions:has(.intake-find) {
+    grid-area: 2 / 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    align-self: start;
+  }
+}
+
+/* Android multi-window can give a 14-inch tablet less usable width than a
+   phone in landscape. Dock chat only when at least 700px is left for video. */
+@media (min-width: 1020px) and (min-height: 520px) {
+  html[data-fy1-android] .studio {
+    --android-docked-chat-width: clamp(300px, 26vw, 400px);
+  }
+  html[data-fy1-android] .studio[data-chat='open'] {
+    grid-template-columns: minmax(0, 1fr) var(--android-docked-chat-width);
+  }
+  html[data-fy1-android] .studio > .drawer-slot > .drawer {
+    width: var(--android-docked-chat-width);
+  }
+}
+
+@media (width < 1020px) or (height < 520px) {
+  html[data-fy1-android] .studio[data-chat='open'] {
+    grid-template-columns: minmax(0, 1fr) 0;
+  }
+  html[data-fy1-android] .studio > .drawer-slot {
+    position: absolute;
+    grid-area: auto;
+    inset: 0 0 0 auto;
+    width: min(88vw, 340px);
+    z-index: 65;
+  }
+  html[data-fy1-android] .studio > .drawer-slot > .drawer {
+    width: 100%;
+  }
+}
+
+/* Search/favorites: touch targets, readable inputs and horizontal platform scrolling. */
+html[data-fy1-android] .studio .search-sheet-body .search-input-wrap,
+html[data-fy1-android] .studio .search-sheet-body .search-form > button,
+html[data-fy1-android] .studio .favorites-body input:not([type="checkbox"]),
+html[data-fy1-android] .studio .favorites-body select,
+html[data-fy1-android] .studio .favorites-add > button,
+html[data-fy1-android] .studio .favorite-buttons > button {
+  min-height: 44px;
+}
+html[data-fy1-android] .studio .search-sheet-body .search-input-wrap input,
+html[data-fy1-android] .studio .favorites-body input:not([type="checkbox"]) {
+  font-size: 16px;
+}
+@media (max-width: 600px) {
+  html[data-fy1-android] .studio .search-platforms {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-block: 2px 4px;
+  }
+  html[data-fy1-android] .studio .search-platforms .search-pill {
+    min-height: 40px;
+    flex-shrink: 0;
+  }
+  html[data-fy1-android] .studio .favorite-handle {
+    width: 34px;
+    height: 44px;
+  }
+}
+
+/* Give discovery tools room on phones, including with the keyboard up. */
+@media (max-width: 600px), (max-height: 480px) {
+  html[data-fy1-android] .studio .sheet.is-wide:has(> :is(.search-sheet-body, .favorites-body)) {
+    width: min(760px, calc(100% - 16px));
+    max-height: calc(100dvh - 16px - var(--sheet-top, 0px));
+  }
+  html[data-fy1-android] .studio :is(.search-sheet-body, .favorites-body) {
+    overscroll-behavior-y: contain;
+  }
+}

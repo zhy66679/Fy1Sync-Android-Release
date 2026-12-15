@@ -1,0 +1,5 @@
+/* Leave Studio Sans undefined so Android uses the device's native Chinese
+ * face via the existing sans-serif fallback. No remote font providers. */
+@import '../src/studio/fonts/inter/inter.css';
+@import '../src/studio/fonts/barlow-semi-condensed/barlow-semi-condensed.css';
+@import '../src/studio/fonts/smiley-sans/smiley-sans.css';

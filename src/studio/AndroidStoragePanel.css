@@ -1,0 +1,68 @@
+.studio .android-storage {
+  display: grid;
+  align-items: start;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  color: var(--chalk);
+}
+.studio .android-storage .storage-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(16px, 4vw, 24px);
+  background: var(--android-group, var(--android-surface));
+  border: 1px solid var(--android-border);
+  border-radius: var(--android-card-radius, 20px);
+}
+.studio .android-storage .storage-heading,
+.studio .android-storage .storage-kept {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.studio .android-storage .storage-heading svg { flex: none; color: var(--android-accent); }
+.studio .android-storage :is(h3, h4) { margin: 0; color: var(--chalk); font: 650 16px/1.4 var(--cjk); }
+.studio .android-storage .storage-amount {
+  font: 650 clamp(29px, 6vw, 38px)/1.2 var(--cjk);
+  font-variant-numeric: tabular-nums;
+  color: var(--android-accent);
+}
+.studio .android-storage .storage-kept {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.studio .android-storage [role='status']:empty { display: none; }
+.studio .android-storage p,
+.studio .android-storage .storage-kept {
+  margin: 0;
+  font: 400 14px/1.6 var(--cjk);
+  color: var(--android-muted, var(--ash));
+}
+.studio .android-storage p.storage-status { color: var(--chalk); }
+.studio .android-storage [role='alert'] { color: #ffc0a7; }
+.studio .android-storage .storage-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.studio .android-storage button { padding: 6px 8px; white-space: normal; }
+.studio .android-storage button:disabled { opacity: .5; }
+.studio .android-storage button:focus-visible { outline: 2px solid var(--android-accent); outline-offset: 2px; }
+.studio .android-storage .storage-confirm {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--android-rule);
+}
+.studio .android-storage .storage-note { padding: 0 8px; }
+.studio .android-storage p + p { margin-top: 7px; }
+@media (min-width: 660px) {
+  .studio .android-storage { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; }
+  .studio .android-storage .storage-note { padding-top: 12px; }
+}
+@media (max-height: 400px) {
+  .studio .android-storage .storage-card { gap: 6px; padding: 10px 12px; }
+  .studio .android-storage .storage-amount { font-size: 26px; }
+}

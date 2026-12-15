@@ -1,0 +1,627 @@
+/* Leave the picture visible between the title and settings. Each source is
+   a discoverable touch target, not half of a desktop title bar. */
+html[data-fy1-android] .studio .theater .topbar {
+  padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 22px max(10px, env(safe-area-inset-left));
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(rgb(0 0 0 / 76%), rgb(0 0 0 / 36%) 58%, transparent);
+}
+html[data-fy1-android] .studio .theater .topbar-sources {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  max-width: 600px;
+}
+html[data-fy1-android] .studio .theater .topbar-tools { display: flex; flex: none; margin-inline-start: auto; }
+html[data-fy1-android] .studio .theater .topbar-chips { flex: 0 1 auto; gap: 4px; }
+html[data-fy1-android] .studio .theater .topbar-chips > .chip-wrap { flex: 0 1 auto; max-width: 268px; }
+html[data-fy1-android] .studio .theater .topbar-chips .chip {
+  height: 44px;
+  max-width: min(100%, 268px);
+  gap: 6px;
+  padding-inline: 8px;
+  border-radius: 12px;
+  border: none;
+  color: white;
+  background: transparent;
+  text-shadow: 0 1px 3px #000;
+  backdrop-filter: none;
+}
+html[data-fy1-android] .studio .theater .topbar-chips .chip[data-main='true'] .chip-role { color: var(--android-accent); }
+html[data-fy1-android] .studio .theater .topbar-chips .chip .chip-where { color: #fff; font-weight: 500; }
+html[data-fy1-android] .studio .theater .topbar-chips .chip-main {
+  color: var(--android-accent);
+  background: transparent;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  width: 16px;
+  height: 16px;
+  text-shadow: inherit;
+}
+html[data-fy1-android] .studio .theater .topbar-chips .chip-main.is-secondary { color: #fff; }
+html[data-fy1-android] .studio .theater .chip[data-status='ready'] .chip-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--android-accent);
+  border-color: var(--android-accent);
+}
+/* There is nothing to swap with an empty slot. Make adding it obvious,
+   without spending a second title's worth of space on “未载入”. */
+html[data-fy1-android] .studio .theater .topbar-chips .chip-swap:disabled,
+html[data-fy1-android] .studio .theater .topbar-chips:has(.chip-swap:disabled) .chip-main,
+html[data-fy1-android] .studio .theater .chip[data-status='empty'] .chip-where { display: none; }
+html[data-fy1-android] .studio .theater .chip-wrap:has(.chip[data-status='empty']) { flex: none; }
+html[data-fy1-android] .studio .theater .chip[data-status='empty'] {
+  border-radius: 14px;
+  background: linear-gradient(#ffffff1c, #ffffff1c) center / 100% 28px no-repeat;
+  border: 8px solid transparent;
+  border-inline-width: 0;
+  background-clip: padding-box;
+  color: #fff;
+  gap: 4px;
+}
+html[data-fy1-android] .studio .theater .chip[data-status='empty'] .chip-dot {
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+}
+html[data-fy1-android] .studio .theater .topbar-tools .icon-btn,
+html[data-fy1-android] .studio .theater .topbar-chips .chip-swap {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  backdrop-filter: none;
+}
+html[data-fy1-android] .studio .theater .topbar-tools .icon-btn .icon,
+html[data-fy1-android] .studio .theater .topbar-chips .chip-swap .icon {
+  width: 21px;
+  height: 21px;
+  filter: drop-shadow(0 1px 2px #000);
+}
+html[data-fy1-android] .studio .theater .topbar-chips .chip-swap::before,
+html[data-fy1-android] .studio .theater .topbar-chips .chip-swap::after,
+html[data-fy1-android] .studio .theater .topbar-tools .android-settings-label { display: none; }
+html[data-fy1-android] .studio .theater .topbar button:is(.chip,.chip-swap,.icon-btn):is(:active,[aria-expanded='true']) {
+  background-color: rgb(255 255 255 / 16%);
+}
+/* Keep layout-only switching between the two badges. The distinct action
+   beside them exchanges actual feeds, not the sizes of the two pictures. */
+html[data-fy1-android] .studio .theater .topbar-chips .chip-swap:not(:disabled) {
+  width: 48px;
+  align-content: center;
+  border-radius: 12px;
+}
+html[data-fy1-android] .studio .theater .android-layout-label {
+  font: 500 10px/1.2 var(--cjk);
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+}
+html[data-fy1-android] .studio .theater .android-swap-sources {
+  flex: none;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 6px solid transparent;
+  border-inline-width: 0;
+  border-radius: 16px;
+  color: white;
+  background: rgb(40 40 46 / 90%) padding-box;
+  font: 600 12px/1.2 var(--cjk);
+  white-space: nowrap;
+}
+html[data-fy1-android] .studio .theater .android-swap-sources:active:not(:disabled) {
+  background-color: var(--android-accent);
+  color: #111;
+}
+html[data-fy1-android] .studio .theater .android-swap-sources:disabled { opacity: .55; }
+@container theater (max-width: 560px) {
+  html[data-fy1-android] .studio .theater .topbar-chips:has(.chip-swap:enabled) > .chip-wrap {
+    flex: 1 1 0;
+  }
+  html[data-fy1-android] .studio .theater .topbar-chips .chip:not([data-status='empty']) {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 1px 6px;
+    align-content: center;
+    text-align: start;
+    padding-inline: 5px;
+    line-height: 1.2;
+  }
+  html[data-fy1-android] .studio .theater .topbar-chips .chip .chip-where {
+    font-size: 11px;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: 100%;
+  }
+  html[data-fy1-android] .studio .theater .topbar-chips .chip-main { grid-area: 1 / 3; }
+}
+
+@container theater (max-width: 310px) {
+  html[data-fy1-android] .studio .theater .topbar-chips:has(.chip-swap:enabled) .chip {
+    padding-inline: 2px;
+    column-gap: 2px;
+  }
+  html[data-fy1-android] .studio .theater .topbar-chips:has(.chip-swap:enabled) .chip-dot { display: none; }
+  html[data-fy1-android] .studio .theater .topbar-chips:has(.chip-swap:enabled) .chip-role { grid-column: 1 / 3; }
+}
+
+/* Timeline has its own drag handler. Use display:contents to position its
+   real rewind/live controls next to Play without creating duplicate handlers. */
+html[data-fy1-android] .studio .theater .dock {
+  padding: 40px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: linear-gradient(transparent, rgb(0 0 0 / 63%) 38%, rgb(0 0 0 / 91%));
+}
+.android-transport {
+  display: grid;
+  grid-template-columns: 52px 76px 56px minmax(0, 1fr) 48px 48px;
+  column-gap: clamp(3px, 1.7cqw, 12px);
+  align-items: center;
+  pointer-events: auto;
+  --timeline-gutter: 128px;
+}
+.android-transport:has(.live-tag) { --timeline-gutter: 102px; }
+.studio .android-transport :is(.timeline, .timeline-meta) { display: contents; }
+.studio .android-transport .timeline.is-empty { display: none; }
+.android-transport .timeline-track {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  margin-inline: 4px var(--timeline-gutter);
+}
+html[data-fy1-android] .studio .theater .android-transport .android-timeline-status {
+  margin: 0;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  justify-self: end;
+  font: 500 12px/1.2 var(--figures);
+  font-variant-numeric: tabular-nums;
+  max-width: calc(var(--timeline-gutter) - 10px);
+  white-space: normal;
+}
+.studio .android-transport .play {
+  grid-area: 4 / 1;
+  width: 52px;
+  height: 52px;
+  color: var(--android-on-accent);
+  background: var(--android-accent);
+}
+.studio .android-transport .play .icon { width: 25px; height: 25px; }
+.studio .android-transport .play:hover:not(:disabled) { transform: none; }
+html[data-fy1-android] .studio .android-transport .android-rewind,
+html[data-fy1-android] .studio .theater .android-transport .live-tag {
+  grid-area: 4 / 2;
+  min-height: 48px;
+  min-width: 0;
+  border-radius: 17px;
+  justify-content: center;
+  padding: 0;
+  font-weight: 600;
+  font-size: 13px;
+  color: #f4f6f7;
+  background: #ffffff14;
+}
+html[data-fy1-android] .studio .theater .android-transport .live-tag { grid-column: 3; }
+html[data-fy1-android] .studio .theater .android-transport .live-tag.is-behind {
+  color: var(--android-accent);
+  background: var(--appearance-control);
+}
+.studio .android-transport .android-tool {
+  grid-row: 4;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 16px;
+  color: #f5f5f5;
+  font-size: 12px;
+  line-height: 1.1;
+}
+.studio .android-transport .android-tool .icon { width: 23px; height: 23px; }
+.android-more { grid-column: 5; }
+.android-full { grid-column: 6; }
+.studio .android-transport .android-tool:is(:active, [aria-expanded=true]) {
+  background: var(--appearance-control);
+  color: var(--android-accent);
+}
+.studio .android-transport .capsule {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: 100%;
+}
+.studio .android-transport .capsule-readout { min-width: 80px; padding-inline: 6px; }
+.studio .android-transport .capsule-nudge { padding-inline: 8px; }
+
+.android-adjust {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+.studio .android-adjust .align {
+  flex: none;
+  height: 44px;
+}
+.studio .android-adjust .align-more, .studio .android-adjust .align-main {
+  min-width: 44px;
+  background: #ffffff19;
+  color: white;
+}
+.studio .android-adjust .align-main {
+  white-space: nowrap;
+  padding-inline: 9px;
+  font-size: 13px;
+}
+.studio .android-adjust .align-main:hover:not(:disabled) {
+  background: var(--appearance-selected);
+  color: var(--android-accent);
+}
+.studio .android-adjust .align-more { border-inline-start: 1px solid var(--line); }
+.studio .android-adjust .android-chat {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #ffffff19;
+  gap: 5px;
+  font-size: 13px;
+  padding-inline: 10px;
+}
+.studio .android-adjust .quality-pair {
+  min-width: 0;
+  flex: 0 1 auto;
+  margin: 0 auto 0 0;
+}
+.studio .android-adjust .quality-control { min-width: 0; flex: 1 1 0; }
+html[data-fy1-android] .studio .android-adjust .quality-btn {
+  width: 100%;
+  max-width: 184px;
+  color: var(--android-accent);
+  background: #ffffff12;
+  border-color: #ffffff1f;
+  padding-inline: 9px;
+}
+@container theater (max-width: 440px) {
+  .android-transport[data-two-slots] .android-chat span { display: none; }
+  .studio .android-adjust { gap: 5px; }
+  html[data-fy1-android] .studio .android-transport[data-two-slots] .quality-btn {
+    padding-inline: 5px;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .studio .android-adjust .quality-btn .num { max-width: 100%; }
+}
+@container theater (max-width: 359px) {
+  .studio .android-transport { grid-template-columns: 48px 72px 52px minmax(0,1fr) 44px 44px; column-gap: 4px; }
+  .studio .android-transport .play { width: 48px; height: 48px; }
+  .studio .android-adjust .align-main { padding-inline: 6px; }
+  .studio .android-adjust .android-chat span { display: none; }
+}
+@container theater (min-width: 700px) {
+  .studio .android-transport { grid-template-columns: 52px 84px 64px minmax(0, 1fr) 52px 52px; column-gap: 8px; }
+  .studio .android-adjust { grid-area: 4 / 4; margin: 0; }
+  .studio .android-adjust .quality-pair { margin-inline-start: auto; margin-inline-end: 0; }
+  .studio .android-adjust .android-chat, .studio .android-adjust .align { height: 48px; }
+  html[data-fy1-android] .studio .android-adjust .quality-btn { min-height: 48px; }
+}
+@container theater (min-width: 700px) and (max-width: 830px) {
+  .android-transport[data-two-slots] .android-chat span { display: none; }
+  html[data-fy1-android] .studio .android-transport[data-two-slots] .quality-btn {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+@container theater (min-width: 1000px) {
+  html[data-fy1-android] .studio .theater .topbar { padding: 20px 28px; }
+  html[data-fy1-android] .studio .theater .dock { padding: 40px 28px 22px; }
+  .studio .android-transport { column-gap: 12px; }
+  .studio .android-adjust { gap: 12px; }
+}
+
+/* In fullscreen, replace filled desktop tiles with a single light control
+   strip. Only the glyphs shrink; pointer hit areas stay 44px or larger. */
+html[data-fy1-android] .studio:fullscreen .theater .dock {
+  padding: 24px max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: linear-gradient(transparent, rgb(0 0 0 / 42%) 32%, rgb(0 0 0 / 82%));
+}
+html[data-fy1-android] .studio:fullscreen .android-transport {
+  grid-template-columns: 44px 72px 50px minmax(0, 1fr) 44px 44px;
+  column-gap: clamp(2px, 1cqw, 12px);
+}
+html[data-fy1-android] .studio:fullscreen .android-transport :is(.play,.android-rewind,.live-tag,.android-tool,.quality-btn,.align,.android-chat) {
+  min-height: 44px;
+  height: 44px;
+  text-shadow: 0 1px 3px #000;
+}
+html[data-fy1-android] .studio:fullscreen .theater .android-transport .play {
+  width: 44px;
+  background: radial-gradient(circle at center, var(--android-accent) 17px, transparent 18px);
+}
+.studio:fullscreen .android-transport .play .icon { width: 19px; height: 19px; }
+html[data-fy1-android] .studio:fullscreen .theater .android-transport :is(.android-rewind,.live-tag,.align-main,.align-more,.android-chat,.quality-btn) {
+  background: transparent;
+  border-color: transparent;
+}
+html[data-fy1-android] .studio:fullscreen .theater .android-transport .quality-btn {
+  min-width: 44px;
+  padding-inline: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+.studio:fullscreen .android-transport .android-adjust {
+  gap: 6px;
+  margin-bottom: 0;
+}
+.studio:fullscreen .android-transport:not([data-two-slots]) .quality-side-name,
+.studio:fullscreen .android-transport .android-tool > span { display: none; }
+.studio:fullscreen .android-transport .android-tool .icon { width: 22px; height: 22px; }
+.studio:fullscreen .android-transport .android-chat .icon { width: 18px; height: 18px; }
+.studio:fullscreen .android-transport .android-tool .icon,
+.studio:fullscreen .android-transport .android-chat .icon,
+.studio:fullscreen .android-transport .align-more .icon { filter: drop-shadow(0 1px 2px #000); }
+html[data-fy1-android] .studio:fullscreen .theater .android-transport .live-tag.is-behind {
+  color: var(--android-accent);
+}
+html[data-fy1-android] .studio:fullscreen .theater .android-transport button:is(.android-rewind,.live-tag,.align-main,.align-more,.android-chat,.quality-btn):is(:active,[aria-expanded='true']) {
+  background-color: #ffffff1f;
+}
+html[data-fy1-android] .studio:fullscreen .theater .android-transport .android-timeline-status {
+  text-shadow: 0 1px 3px #000;
+}
+html[data-fy1-android] .studio:fullscreen .theater .timeline-track :is(.timeline-buffer,.timeline-played),
+html[data-fy1-android] .studio:fullscreen .theater .timeline-track::before { height: 2px; }
+html[data-fy1-android] .studio:fullscreen .theater .android-timeline-thumb { width: 10px; height: 10px; }
+@container theater (max-width: 359px) {
+  html[data-fy1-android] .studio:fullscreen .theater .android-transport[data-two-slots] .quality-btn {
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+}
+@container theater (min-width: 560px) {
+  .studio:fullscreen .android-transport:not([data-two-slots]) .android-adjust { grid-area: 4 / 4; }
+  .studio:fullscreen .android-transport:not([data-two-slots]) .quality-pair { margin: 0 0 0 auto; }
+}
+@container theater (min-width: 560px) and (max-width: 699px) {
+  .studio:fullscreen .android-transport:not([data-two-slots]) .android-chat span { display: none; }
+}
+@container theater (min-width: 1000px) {
+  html[data-fy1-android] .studio:fullscreen .theater .topbar {
+    padding: max(10px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 28px max(20px, env(safe-area-inset-left));
+  }
+  html[data-fy1-android] .studio:fullscreen .theater .dock {
+    padding: 32px max(22px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  }
+  html[data-fy1-android] .studio:fullscreen .android-transport {
+    grid-template-columns: 48px 80px 56px minmax(0, 1fr) 48px 48px;
+  }
+  .studio:fullscreen .android-transport .android-adjust { gap: 14px; }
+}
+
+/* Native top-layer bottom sheet with persistent secondary controls. */
+html[data-fy1-android] .studio .pop:is(.android-player-tools,.android-sound-panel,.offset-editor,.align-menu,.camera-menu,.source-pop) {
+  position: fixed;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom));
+  margin: 0 auto;
+  position-area: none;
+  position-try-fallbacks: none;
+  width: min(410px, calc(100vw - 24px));
+  max-height: calc(100dvh - max(24px, env(safe-area-inset-bottom) + env(safe-area-inset-top)));
+  overscroll-behavior: contain;
+  overflow: auto;
+  border-radius: 22px;
+  background: #151b20;
+  backdrop-filter: none;
+}
+html[data-fy1-android] .studio .pop:is(.android-player-tools,.android-sound-panel) {
+  gap: 12px;
+  padding: 12px 16px 16px;
+}
+html[data-fy1-android] .studio .pop:is(.android-player-tools,.android-sound-panel)::backdrop { background: rgb(0 0 0 / 40%); }
+.studio .pop.android-player-tools > * { flex-shrink: 0; }
+.android-tools-heading, .android-tools-quick, .android-tools-extra, .android-tools-danmaku {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.android-tools-heading strong { font-size: 17px; }
+.studio .android-tools-heading button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: #ffffff10;
+  border-radius: 50%;
+}
+.studio .android-tools-quick {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.studio .android-tools-quick button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 58px;
+  padding: 6px 2px;
+  font-size: 13px;
+  line-height: 1.25;
+  background: var(--appearance-control);
+  border-radius: 14px;
+}
+@media (max-width: 350px) {
+  .studio .android-tools-quick { gap: 4px; }
+  .studio .android-tools-quick button { font-size: 12px; }
+}
+.studio .android-tools-quick button .icon { color: var(--android-accent); }
+.studio .android-tools-quick button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--android-accent); }
+.studio .android-sound-panel .volumes {
+  flex-direction: column;
+  align-items: stretch;
+  background: #ffffff0a;
+  border-radius: 14px;
+  padding: 4px 12px;
+  gap: 0;
+}
+.studio .android-sound-panel .volume { gap: 12px; }
+.studio .android-sound-panel .volume input {
+  min-width: 0;
+  flex: 1 1 0;
+  background-image: linear-gradient(90deg, var(--android-accent) var(--fill), #ffffff30 var(--fill));
+}
+.studio .android-sound-panel .volume input::-webkit-slider-thumb {
+  width: 17px;
+  height: 17px;
+  background: var(--android-accent);
+}
+.studio .android-sound-panel .volume-name { font-size: 14px; }
+.studio .android-sound-panel .volume-level {
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
+  font-size: 14px;
+  text-align: end;
+  color: var(--android-accent);
+}
+.studio .android-tools-extra { flex-wrap: wrap; justify-content: start; }
+.studio .android-tools-extra .dm-switch { gap: 0; }
+.studio .android-tools-extra .dm-toggle,
+.studio .android-tools-extra .dm-tune-btn {
+  width: 44px;
+  height: 44px;
+}
+.studio .android-tools-extra .android-native-pip,
+.studio .android-tools-extra [data-tour=dock-camera].icon-btn,
+.studio .android-tools-extra .camera-control > .icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  min-height: 48px;
+  padding-inline: 12px;
+  color: var(--chalk);
+  background: #ffffff10;
+  border-radius: 14px;
+  border: none;
+}
+.studio .android-tools-extra [data-tour=dock-camera].icon-btn::after,
+.studio .android-tools-extra .camera-control > .icon-btn::after { content: '主播小窗'; font-size: 13px; }
+.studio .android-tools-danmaku {
+  font-size: 13px;
+  padding-inline-start: 10px;
+  border-radius: 14px;
+  background: #ffffff10;
+}
+.studio .android-tools-danmaku .dm-switch { background: none; }
+html[data-fy1-android] .studio .source-pop .link-row input { min-width: 0; height: 44px; font-size: 16px; }
+html[data-fy1-android] .studio .source-pop .link-row button { min-height: 44px; }
+@media (min-width: 840px) {
+  html[data-fy1-android] .studio .pop:is(.android-player-tools,.android-sound-panel) {
+    inset-inline: auto max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 392px;
+  }
+}
+
+/* Expanded touch windows get comfortable playback keys, but a docked
+   drawer can still make the theater compact. Never use a model-name check. */
+@media (min-width: 1020px) and (min-height: 640px) {
+  @container theater (min-width: 880px) {
+    html[data-fy1-android] .studio .theater .android-transport,
+    html[data-fy1-android] .studio:fullscreen .theater .android-transport {
+      grid-template-columns: 60px 94px 68px minmax(0, 1fr) 56px 56px;
+    }
+    html[data-fy1-android] .studio .theater .android-transport .play,
+    html[data-fy1-android] .studio:fullscreen .theater .android-transport .play {
+      width: 60px;
+      height: 60px;
+    }
+    html[data-fy1-android] .studio:fullscreen .theater .android-transport .play {
+      background: radial-gradient(circle at center, var(--android-accent) 23px, transparent 24px);
+    }
+    html[data-fy1-android] .studio .theater .android-transport :is(.android-rewind,.live-tag,.android-tool,.quality-btn,.align,.android-chat),
+    html[data-fy1-android] .studio:fullscreen .theater .android-transport :is(.android-rewind,.live-tag,.android-tool,.quality-btn,.align,.android-chat) {
+      min-height: 52px;
+      height: 52px;
+      font-size: 14px;
+    }
+    html[data-fy1-android] .studio .theater .android-transport .android-timeline-status {
+      font-size: 13px;
+    }
+    html[data-fy1-android] .studio:fullscreen .theater .android-timeline-thumb {
+      width: 14px;
+      height: 14px;
+    }
+    html[data-fy1-android] .studio:fullscreen .theater .android-transport .android-tool > span { display: inline; }
+  }
+}
+
+/* Keep sound immediately before alignment. On narrower bars retain a full hit
+   target but show only the speaker icon; the accessible button name stays. */
+html[data-fy1-android] .studio .android-adjust .android-sound {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 44px;
+  min-width: 44px;
+  padding-inline: 10px;
+  border-radius: 14px;
+  background: #ffffff19;
+  color: white;
+  font-size: 13px;
+  white-space: nowrap;
+}
+html[data-fy1-android] .studio .android-adjust .android-sound[aria-expanded='true'] {
+  color: var(--android-accent);
+  background: var(--appearance-selected);
+}
+@container theater (max-width: 830px) {
+  html[data-fy1-android] .studio .android-transport[data-two-slots] .android-sound { padding-inline: 0; }
+  .studio .android-transport[data-two-slots] .android-sound > span { display: none; }
+}
+/* A single stream leaves room to identify Sound even on a phone. Match the
+   quality and chat keys so the control row doesn't jump between target sizes. */
+@container theater (min-width: 700px) {
+  html[data-fy1-android] .studio:not(:fullscreen) .android-transport:not([data-two-slots]) .android-sound { height: 48px; }
+}
+@media (min-width: 1020px) and (min-height: 640px) {
+  @container theater (min-width: 880px) {
+    html[data-fy1-android] .studio .theater .android-transport:not([data-two-slots]) .android-sound { height: 52px; font-size: 14px; }
+  }
+}
+
+/* The primary pointer belongs to the button, not the video or its badges.
+   Close/split/resize are siblings and retain their own hit targets. */
+html[data-fy1-android] .studio .pip-swap > * { pointer-events: none; }
+html[data-fy1-android] .studio .preview-secondary-name {
+  color: var(--ash);
+  font-size: .9em;
+}
+/* Don't move the default anchor under the dock when controls are hidden;
+   touching the preview reveals the dock and would otherwise jump on first drag. */
+html[data-fy1-android] .studio .theater[data-chrome='off'] .pip:not([data-placed='true']) {
+  bottom: calc(var(--bar-clearance, 120px) + 12px);
+}

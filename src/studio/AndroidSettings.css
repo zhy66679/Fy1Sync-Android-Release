@@ -1,0 +1,322 @@
+/* Keep one mounted form and a bottom dock at every window size, including tablet split screen. */
+html[data-fy1-android] .studio .sheet.is-wide:has(> .android-settings) {
+  width: min(1024px, 100vw);
+  height: calc(100dvh - var(--sheet-top, 0px));
+  max-height: calc(100dvh - var(--sheet-top, 0px));
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--android-page, #101517);
+}
+html[data-fy1-android] .studio .sheet:has(> .android-settings) > .sheet-head {
+  flex: none;
+  padding: 4px 10px 4px var(--android-content-inset, 20px);
+}
+html[data-fy1-android] .studio .sheet:has(> .android-settings) > .sheet-head :is(h2,button) {
+  font: 650 21px/1.4 var(--cjk);
+}
+html[data-fy1-android] .studio .sheet:has(> .android-settings) > .sheet-head button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+html[data-fy1-android] .studio .android-settings {
+  --ash: #b6c4c4;
+  --ash-2: #a2b1b1;
+  --gutter: var(--android-content-inset, clamp(12px, 3.8vw, 26px));
+  font: 400 15px/1.6 var(--cjk);
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Keep the primary tabs first for keyboard navigation but place them below
+   the scroller in normal flex flow. Reserve the measured dock height and
+   only the residual safe area not already supplied by the Android host. */
+html[data-fy1-android] .studio .android-settings > [data-config-dock='sheet'] {
+  order: 1;
+  width: min(var(--android-config-max-width, 560px), calc(100% - 2 * var(--gutter)));
+  margin-block: 7px max(10px, env(safe-area-inset-bottom, 0px));
+}
+html[data-fy1-android] .studio .android-settings .side-nav [role='tablist'] button[role='tab'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 48px;
+  width: 100%;
+  padding: 0 2px;
+  color: var(--ash);
+  border-radius: 14px;
+  font: 500 14px/1.35 var(--cjk);
+  text-align: center;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+html[data-fy1-android] .studio .android-settings .side-nav [role='tablist'] button[role='tab'][aria-selected='true'] {
+  color: var(--android-accent);
+  background: var(--appearance-selected);
+  font-weight: 700;
+}
+html[data-fy1-android] .studio .android-settings .side-nav [role='tablist'] button:focus-visible {
+  outline: 2px solid var(--android-accent);
+  outline-offset: -2px;
+}
+html[data-fy1-android] .studio .android-settings .settings-body { flex-direction: column; }
+html[data-fy1-android] .studio .android-settings .settings-body .side-nav {
+  flex: none;
+  padding: 0 var(--gutter) 8px;
+  overflow: visible;
+  border: 0;
+}
+html[data-fy1-android] .studio .android-settings .settings-body .side-nav [role='tablist'] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: 100%;
+  padding: 3px;
+  border-radius: 17px;
+  background: #ffffff09;
+}
+html[data-fy1-android] .studio .android-settings .side-panel {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 16px;
+}
+html[data-fy1-android] .studio .android-settings .settings-page {
+  width: 100%;
+  padding: 8px var(--gutter) 24px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+html[data-fy1-android] .studio .android-settings .group {
+  padding: 0;
+  gap: 16px;
+}
+html[data-fy1-android] .studio .android-settings .group h3,
+html[data-fy1-android] .studio .android-settings .field-label {
+  font-size: 15px;
+  color: var(--android-accent);
+  font-weight: 650;
+}
+html[data-fy1-android] .studio .android-settings .side-panel[data-page='quality'] .group > h3,
+html[data-fy1-android] .studio .android-settings .side-panel[data-page='align'] .group > h3,
+html[data-fy1-android] .studio .android-settings .side-panel[data-page='decoding'] .group > h3,
+html[data-fy1-android] .studio .android-settings .side-panel[data-page='about'] .group > h3,
+html[data-fy1-android] .studio .android-settings .side-panel[data-page='tools'] .group > h3,
+html[data-fy1-android] .studio .android-settings .fh-toolbar > h3 {
+  display: none;
+}
+html[data-fy1-android] .studio .android-settings :is(.muted,.fh-hint,.switch-text small,.facts div,.range-head) {
+  font-size: 14px;
+  line-height: 1.6;
+}
+html[data-fy1-android] .studio .android-settings .switch,
+html[data-fy1-android] .studio .android-settings .android-settings-tip {
+  padding: 16px;
+  background: var(--android-surface);
+  border-radius: 18px;
+  min-height: 56px;
+}
+html[data-fy1-android] .android-settings .android-license summary {
+  padding-block: 12px;
+  min-height: 48px;
+  line-height: 24px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--android-accent);
+  cursor: pointer;
+}
+html[data-fy1-android] .android-settings .android-license pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #0002;
+  max-height: min(44vh, 440px);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 14px/1.55 system-ui, sans-serif;
+  -webkit-user-select: text;
+  user-select: text;
+}
+html[data-fy1-android] .studio .android-settings .switch-text { font-weight: 600; font-size: 16px; gap: 6px; }
+html[data-fy1-android] .studio .android-settings .switch-text small { font-weight: 400; }
+html[data-fy1-android] .studio .android-settings .switch-track { width: 44px; height: 26px; border-radius: 16px; }
+html[data-fy1-android] .studio .android-settings .switch-track::after { width: 20px; height: 20px; }
+html[data-fy1-android] .studio .android-settings .switch input:checked + .switch-track::after { transform: translateX(18px); }
+html[data-fy1-android] .studio .android-settings .group .row-split,
+html[data-fy1-android] .studio .android-settings .fh-card-head { flex-wrap: wrap; }
+html[data-fy1-android] .studio .android-settings .facts dd { white-space: normal; }
+/* The desktop facts grid uses alternating dt/dd columns. Here each tool
+   already owns a complete pair, so size cards, not the nested fields. */
+html[data-fy1-android] .studio .android-settings [data-page='tools'] .facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 278px), 1fr));
+  gap: 10px;
+}
+html[data-fy1-android] .studio .android-settings [data-page='tools'] .facts div {
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--android-surface);
+}
+html[data-fy1-android] .studio .android-settings [data-page='tools'] .facts dd { text-align: end; }
+html[data-fy1-android] .studio .android-settings .group p { margin: 0; }
+html[data-fy1-android] .studio .android-settings .android-settings-tip p { margin-top: 6px; }
+html[data-fy1-android] .studio .android-settings .side-panel :is(.btn,.btn-quiet,.btn-solid,.text-input,.icon-btn,.seg label,.fh-summary) {
+  min-height: 48px;
+  height: auto;
+  min-width: 48px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+html[data-fy1-android] .studio .android-settings .side-panel .text-input { font-size: 16px; }
+html[data-fy1-android] .studio .android-settings .side-panel[data-page='network'] .row-end {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+html[data-fy1-android] .studio .android-settings .side-panel .seg { width: 100%; }
+html[data-fy1-android] .studio .android-settings .side-panel .seg label {
+  flex: 1 0 auto;
+  padding: 0 6px;
+  justify-content: center;
+}
+html[data-fy1-android] .studio .android-settings .range input { height: 48px; touch-action: pan-y; }
+html[data-fy1-android] .studio .android-settings .range input::-webkit-slider-thumb { width: 22px; height: 22px; }
+html[data-fy1-android] .studio .android-settings .fh-mask-chip { height: 52px; }
+html[data-fy1-android] .studio .android-settings :is(.fh-mask-chip-select, .fh-mask-chip-remove) { min-width: 48px; height: 48px; }
+html[data-fy1-android] .studio .android-settings .fh-details fieldset { min-width: 0; }
+html[data-fy1-android] .studio .android-settings .fh-number-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-fy1-android] .studio .android-settings .fh-grid { grid-template-columns: repeat(auto-fit, minmax(min(285px,100%), 1fr)); }
+/* Guide sections are reading surfaces, not tap targets or disabled rows. */
+html[data-fy1-android] .studio .android-settings [data-page='touch'] .settings-page {
+  display: grid;
+  gap: 20px;
+}
+html[data-fy1-android] .studio .android-settings [data-page='touch'] .group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 292px), 1fr));
+  border: 0;
+}
+html[data-fy1-android] .studio .android-touch-guide {
+  --icon-space: 32px;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 292px), 1fr));
+}
+html[data-fy1-android] .studio .android-touch-guide section { min-width: 0; }
+html[data-fy1-android] .studio .android-touch-guide h3 {
+  margin: 0 0 7px 12px;
+  color: var(--ash);
+  font: 600 14px/1.5 var(--cjk);
+}
+html[data-fy1-android] .studio .android-touch-guide dl {
+  margin: 0;
+  padding: 0 16px 0 calc(16px + var(--icon-space));
+  background: var(--android-group, var(--android-surface));
+  border-radius: var(--android-card-radius, 20px);
+}
+html[data-fy1-android] .studio .android-touch-guide dl > div {
+  padding: 13px 0;
+}
+html[data-fy1-android] .studio .android-touch-guide dl > div + div {
+  border-top: 1px solid var(--line);
+}
+html[data-fy1-android] .studio .android-touch-guide dt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: calc(-1 * var(--icon-space));
+  font: 600 16px/1.5 var(--cjk);
+}
+html[data-fy1-android] .studio .android-touch-guide dt svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--android-accent);
+}
+html[data-fy1-android] .studio .android-touch-guide dd {
+  margin: 4px 0 0;
+  color: var(--ash);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Allow the four-character tabs to stay on one line on narrow phones.
+   Wider text scales can still wrap, without shrinking the touch target. */
+@media (max-width: 340px) {
+  html[data-fy1-android] .studio .android-settings .side-nav [role='tablist'] button[role='tab'] {
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 840px) and (min-height: 560px) {
+  html[data-fy1-android] .studio .sheet.is-wide:has(> .android-settings) {
+    width: min(1000px, calc(100vw - 48px));
+    height: min(760px, calc(100dvh - 48px - var(--sheet-top, 0px)));
+    border-radius: 24px;
+  }
+  html[data-fy1-android] .studio .android-settings .side-panel[data-page='quality'] .group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    align-items: stretch;
+  }
+  html[data-fy1-android] .studio .android-settings .fh-number-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+}
+/* Expand the sheet on a large 3:2 window without forcing this layout
+   into a split-window instance on the same device. */
+@media (min-width: 1020px) and (min-height: 640px) {
+  html[data-fy1-android] .studio .sheet.is-wide:has(> .android-settings) {
+    width: min(1160px, calc(100vw - 56px));
+    height: min(880px, calc(100dvh - 56px - var(--sheet-top, 0px)));
+  }
+}
+@media (max-height: 400px) {
+  html[data-fy1-android] .studio .sheet:has(> .android-settings) > .sheet-head { padding-block: 0; }
+  html[data-fy1-android] .studio .android-touch-guide dl > div { padding-block: 8px; }
+  html[data-fy1-android] .studio .android-settings > [data-config-dock='sheet'] {
+    margin-block: 4px max(6px, env(safe-area-inset-bottom, 0px));
+  }
+  html[data-fy1-android] .studio .android-settings .settings-body .side-nav { padding-block: 0 2px; }
+  html[data-fy1-android] .studio .android-settings .settings-body .side-nav [role='tablist'] { padding-block: 0; }
+  html[data-fy1-android] .studio .android-settings .settings-page { padding-block: 6px 12px; }
+}
+/* In short landscape windows, use the space between the 2-character
+   section title and close button instead of removing a full row of content. */
+@media (min-width: 540px) and (max-height: 400px) {
+  html[data-fy1-android] .studio .android-settings .settings-body .side-nav {
+    position: absolute;
+    top: env(safe-area-inset-top, 0px);
+    left: calc(96px + env(safe-area-inset-left, 0px));
+    right: calc(96px + env(safe-area-inset-right, 0px));
+    padding: 0;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-fy1-android] .studio .android-settings .side-nav [role='tab'] { transition: none; }
+}
+
+/* Six tool destinations fit into a single thumb-friendly row. Truncate
+   visually only: assistive tech and deep links keep the full title. */
+html[data-fy1-android] .studio .android-settings .side-nav [role='tablist'][aria-label='工具'] {
+  container: android-tools / inline-size;
+}
+@container android-tools (max-width: 389px) {
+  .android-settings .long-tool-label { display: none; }
+}
+@media (max-width: 430px) {
+  html[data-fy1-android] .studio .android-settings .side-nav [aria-label='工具'] .long-tool-label { display: none; }
+}
+@media (max-width: 350px) {
+  html[data-fy1-android] .studio .android-settings .settings-body .side-nav:has([aria-label='工具']) {
+    padding-inline: 6px;
+  }
+  html[data-fy1-android] .studio .android-settings .settings-body .side-nav [role='tablist'][aria-label='工具'] {
+    gap: 0;
+  }
+}

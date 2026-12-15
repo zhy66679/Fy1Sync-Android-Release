@@ -1,0 +1,79 @@
+/* Keep the Android home launcher outside the scrolling form.
+   The sheet owns the same destinations while open; don't draw a second row. */
+html[data-fy1-android] .studio .theater {
+  --config-inline-start: max(var(--android-content-inset, 12px), env(safe-area-inset-left));
+  --config-inline-end: max(var(--android-content-inset, 12px), env(safe-area-inset-right));
+  --config-bottom: max(10px, env(safe-area-inset-bottom));
+  --config-gap: 10px;
+}
+html[data-fy1-android] .studio:has(dialog[open] .android-settings) .theater .android-config-dock {
+  visibility: hidden;
+}
+html[data-fy1-android] .studio .drawer-tools [data-tour='topbar-settings'] {
+  display: none;
+}
+
+html[data-fy1-android] .studio .theater .intake[data-intake-config] {
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  align-items: stretch;
+  overflow: hidden;
+  row-gap: var(--config-gap);
+  padding: 0 var(--config-inline-end) var(--config-bottom) var(--config-inline-start);
+}
+html[data-fy1-android] .studio .android-intake-scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: safe center;
+  min-height: 0;
+  width: 100%;
+  padding-block: max(20px, env(safe-area-inset-top)) 12px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+}
+html[data-fy1-android] .studio .android-intake-scroll .intake-title {
+  font: 650 clamp(24px, 7vw, 36px)/1.25 var(--cjk);
+  /* Unlike the desktop display face, allow the device's regular Chinese
+     fallback to form a heading even if no matching bold face is installed. */
+  font-synthesis: weight;
+}
+@media (min-width: 840px) and (min-height: 520px) {
+  html[data-fy1-android] .studio .android-intake-scroll .intake-actions:has(.intake-find) {
+    align-self: stretch;
+    grid-auto-rows: minmax(58px, 1fr);
+    max-height: 272px;
+  }
+  html[data-fy1-android] .studio .android-intake-scroll .intake-find {
+    align-content: center;
+    padding-inline: 16px;
+  }
+}
+
+@media (max-height: 400px) {
+  html[data-fy1-android] .studio .theater {
+    --config-gap: 5px;
+    --config-bottom: max(5px, env(safe-area-inset-bottom));
+  }
+  html[data-fy1-android] .studio .android-intake-scroll {
+    padding-block: max(8px, env(safe-area-inset-top)) 8px;
+  }
+  html[data-fy1-android] .studio:not(:fullscreen):not([data-intake]) .theater > .topbar {
+    padding-top: max(2px, env(safe-area-inset-top));
+  }
+  html[data-fy1-android] .studio:not(:fullscreen):not([data-intake]) .theater .theater-empty {
+    top: 50px;
+    bottom: calc(var(--bar-clearance, 210px) - 38px);
+  }
+  html[data-fy1-android] .studio:not(:fullscreen):not([data-intake]) .theater .android-adjust {
+    margin-bottom: 0;
+  }
+}
+
+@media (min-width: 1020px) and (min-height: 640px) {
+  @container theater (min-width: 880px) {
+    html[data-fy1-android] .studio:not(:fullscreen):not([data-intake]) .theater .android-transport :is(.android-rewind,.live-tag,.android-tool) {
+      min-height: 56px;
+    }
+  }
+}

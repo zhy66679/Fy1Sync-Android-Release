@@ -1,0 +1,837 @@
+/*
+ * 赛程. Rows read like a broadcast lower third: when, the two teams around the score, then
+ * what is known about the broadcast. The tally red is the one colour, and only for 直播中.
+ */
+
+.studio .sched {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.studio .sched-banner {
+  margin: 0;
+  padding: 9px 20px;
+  border-bottom: 1px solid var(--line);
+  background: rgb(255 184 77 / 8%);
+}
+
+.studio .sched-stale-age {
+  margin-left: 4px;
+}
+
+.studio .sched .side-tabs {
+  grid-template-columns: 284px minmax(0, 1fr);
+}
+
+.studio .sched .side-nav {
+  padding-inline: 8px;
+}
+
+.studio .sched .side-nav [role='tab'] {
+  min-height: 40px;
+  padding: 6px 9px;
+  gap: 8px;
+  line-height: 1.32;
+}
+
+/* Event names are long and distinguish themselves at the end (2026, Season 13); wrap cleanly without cutting off. */
+.studio .sched .side-nav .side-tab-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+/*
+ * Event icons keep their own shape (Stake is tall, Circuito Retake a thin strip) inside a fixed
+ * box, so names line up whether an event has an icon or not.
+ */
+.studio .sched-icon {
+  flex: none;
+  width: 28px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.studio .sched-event .sched-icon {
+  width: 44px;
+  height: 30px;
+}
+
+.studio .sched-live-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tally);
+  box-shadow: 0 0 0 3px rgb(255 77 77 / 18%);
+}
+
+.studio .sched-empty {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  color: var(--ash);
+}
+
+.studio .sched-empty-content {
+  width: min(100%, 46rem);
+  min-width: 0;
+  text-align: center;
+}
+
+.studio .sched-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 18px 24px 24px;
+}
+
+.studio .sched-event {
+  min-height: 30px;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.studio .sched-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.studio .sched-section h4 {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ash);
+}
+
+.studio .sched-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio .match {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'when teams watch'
+    'when meta  watch';
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+  padding: 12px 14px;
+  background: rgb(255 255 255 / 4%);
+  border: 1px solid transparent;
+  border-radius: var(--r);
+}
+
+.studio .match:not(:has(.match-meta)) {
+  grid-template-areas: 'when teams watch';
+  row-gap: 0;
+}
+
+.studio .match[data-state='live'] {
+  background: rgb(255 255 255 / 7%);
+  border-color: var(--line-2);
+}
+
+.studio .match[data-state='finished'] {
+  opacity: 0.72;
+}
+
+.studio .match-when {
+  grid-area: when;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--ash);
+}
+
+.studio .match-when .num {
+  font-size: 15px;
+  color: var(--chalk);
+}
+
+.studio .match-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--chalk);
+}
+
+.studio .match-live::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tally);
+  animation: blink 1400ms ease-in-out infinite;
+}
+
+.studio .match-bo {
+  font-family: var(--figures);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.studio .match-when-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 6px;
+}
+
+.studio .match-when-sub {
+  font-size: 12px;
+  color: var(--ash);
+}
+
+.studio .match-teams {
+  grid-area: teams;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.studio .match-team {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.studio .match-team.is-right {
+  justify-content: flex-start;
+}
+
+.studio .match-team-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Crests sit on the dark row as they are drawn; a fixed box keeps every name in line. */
+.studio .match-logo {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.studio .match[data-state='finished'] .match-team:not(.is-win) .match-logo {
+  opacity: 0.6;
+}
+
+.studio .match[data-state='finished'] .match-team:not(.is-win) {
+  color: var(--ash);
+  font-weight: 500;
+}
+
+.studio .match-score {
+  min-width: 52px;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ash);
+}
+
+.studio .match[data-state='live'] .match-score {
+  color: var(--chalk);
+}
+
+.studio .match-score i {
+  padding: 0 3px;
+  font-style: normal;
+  color: var(--ash-2);
+}
+
+.studio .match-meta {
+  grid-area: meta;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 18px;
+  font-size: 12px;
+  color: var(--ash);
+}
+
+.studio .match-stage {
+  flex: none;
+  padding: 0 6px;
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--ink);
+  background: var(--chalk);
+  border-radius: 4px;
+}
+
+/* A channel is a hint about the stage, not the stage: outlined, not filled. */
+.studio .match-stage[data-from='channel'] {
+  font-weight: 500;
+  color: var(--ash);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+.studio .match-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Why no stream can be played yet; a lookup that failed reads as a warning, the rest stay quiet. */
+.studio .match-missing {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio .match-missing[data-missing='failed'] {
+  color: var(--warn);
+}
+
+.studio .match-watch {
+  grid-area: watch;
+  display: flex;
+  gap: 6px;
+}
+
+.studio .match-watch button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.studio .sched-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 20px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.studio .sched-foot > p {
+  flex-basis: 100%;
+}
+
+.studio .sched-verification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  flex-basis: 100%;
+}
+
+.studio .sched-verification > .muted:not(p) {
+  flex: 1 1 220px;
+}
+
+.studio .sched-verification > p {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.studio .sched-source {
+  flex: 1;
+  font-size: 12px;
+  color: var(--ash);
+}
+
+.studio .sched-foot .btn-quiet .icon {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 1100px) {
+  .studio .sched .side-tabs {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .studio .match {
+    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-areas:
+      'when teams'
+      'when meta'
+      'watch watch';
+  }
+
+  .studio .match:not(:has(.match-meta)) {
+    grid-template-areas:
+      'when teams'
+      'watch watch';
+  }
+}
+
+/* Unified broadcast slanted-plate tier hierarchy: Major (gold) -> S (platinum) -> A (titanium) -> B (jade) -> C (graphite) -> Misc. */
+.studio .sched-badges {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+
+.studio .sched-tier {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 19px;
+  padding: 0 6px;
+  margin-inline: 2px;
+  font-family: var(--figures);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--ash);
+  border-radius: 3px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: linear-gradient(180deg, rgb(255 255 255 / 5%) 0%, rgb(255 255 255 / 2%) 100%);
+  transform: skewX(-10deg);
+  white-space: nowrap;
+  flex: none;
+}
+
+.studio .sched-tier-text {
+  display: inline-block;
+  transform: skewX(10deg);
+}
+
+.studio .sched-tier[data-tier='major'] {
+  min-width: 0;
+  padding: 0;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-color: rgb(240 186 78 / 65%);
+  background: linear-gradient(180deg, #241d11 0%, #15120d 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 232 166 / 24%),
+    0 0 10px rgb(240 176 63 / 16%);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.studio .sched-major-plate::after {
+  content: '';
+  position: absolute;
+  inset: -40% auto -40% -65%;
+  width: 48%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgb(255 248 220 / 5%) 30%,
+    rgb(255 248 220 / 55%) 50%,
+    rgb(255 248 220 / 5%) 70%,
+    transparent 100%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+  animation: sched-major-sheen 4.6s cubic-bezier(0.3, 0.7, 0.25, 1) infinite;
+}
+
+.studio .sched-major-emblem {
+  display: inline-grid;
+  place-items: center;
+  align-self: stretch;
+  padding: 0 4px;
+  background: linear-gradient(160deg, #fde49e 0%, #df9d28 100%);
+  color: #161004;
+}
+
+.studio .sched-major-emblem svg {
+  width: 9px;
+  height: 9px;
+  transform: skewX(10deg);
+}
+
+.studio .sched-major-label {
+  display: inline-block;
+  padding: 0 5px;
+  color: #f8db8c;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 70%);
+  transform: skewX(10deg);
+}
+
+@keyframes sched-major-sheen {
+  0%,
+  74% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+
+  94%,
+  100% {
+    transform: translateX(460%) skewX(-18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio .sched-major-plate::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* S-tier: burnished metallic platinum plate. */
+.studio .sched-tier[data-tier='1'] {
+  color: #111114;
+  border-color: rgb(255 255 255 / 70%);
+  background: linear-gradient(155deg, #ffffff 0%, #e7e4de 56%, #c6c2b9 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 85%),
+    inset 0 -1px 0 rgb(0 0 0 / 24%),
+    0 0 8px rgb(243 240 234 / 16%);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 45%);
+}
+
+/* A-tier: deep titanium-cyan plate with crisp left accent edge. */
+.studio .sched-tier[data-tier='2'] {
+  color: #9be0ff;
+  border-color: rgb(110 198 242 / 54%);
+  background: linear-gradient(180deg, #162632 0%, #0f1922 100%);
+  box-shadow:
+    inset 2px 0 0 #6fd0fa,
+    inset 0 1px 0 rgb(186 234 255 / 18%),
+    0 0 8px rgb(102 204 248 / 12%);
+}
+
+/* B-tier: restrained studio-jade plate echoing the app's lock emerald. */
+.studio .sched-tier[data-tier='3'] {
+  color: #84dbb5;
+  border-color: rgb(111 211 168 / 42%);
+  background: linear-gradient(180deg, #13221c 0%, #0e1814 100%);
+  box-shadow:
+    inset 2px 0 0 rgb(111 211 168 / 80%),
+    inset 0 1px 0 rgb(186 245 220 / 12%);
+}
+
+/* C-tier: quiet brushed-graphite plate. */
+.studio .sched-tier[data-tier='4'] {
+  color: #a7a59f;
+  border-color: rgb(255 255 255 / 18%);
+  background: linear-gradient(180deg, #222227 0%, #19191d 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+
+/* Misc (-1): low-emphasis ghost plate. */
+.studio .sched-tier[data-tier='-1'] {
+  color: #82807a;
+  border-color: rgb(255 255 255 / 12%);
+  background: transparent;
+}
+
+.studio .sched-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.studio .sched-event-name {
+  min-width: 0;
+}
+
+.studio .sched-event .sched-tier {
+  font-family: var(--cjk);
+  height: 24px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.studio .sched-event .sched-tier[data-tier='major'] {
+  font-family: var(--figures);
+  padding: 0;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.studio .sched-event .sched-major-emblem {
+  padding: 0 6px;
+}
+
+.studio .sched-event .sched-major-emblem svg {
+  width: 12px;
+  height: 12px;
+}
+
+.studio .sched-event .sched-major-label {
+  padding: 0 8px;
+}
+
+/* Android: keep the heading, event switcher and refresh action in reach. The
+   schedule and the event rail scroll independently, even in split screen. */
+html[data-fy1-android] .studio .sheet.is-wide:has(> .sched) {
+  --sched-height: calc(100dvh - var(--sheet-top, 0px));
+  width: min(1200px, calc(100vw - 24px));
+  height: min(1000px, calc(var(--sched-height) - 20px));
+  max-height: var(--sched-height);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  background: var(--android-page);
+  border-color: var(--android-border);
+  border-radius: 24px;
+  overflow: hidden;
+}
+html[data-fy1-android] .studio .sheet:has(> .sched) > .sheet-head {
+  flex: none;
+  padding: 4px 10px 4px var(--android-content-inset);
+}
+html[data-fy1-android] .studio .sheet:has(> .sched) > .sheet-head h2 {
+  font: 650 21px/1.35 var(--cjk);
+}
+html[data-fy1-android] .studio .sheet:has(> .sched) > .sheet-head .icon-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+html[data-fy1-android] .studio .sched {
+  --ash: #bac7c7;
+  --gutter: clamp(10px, 3.2vw, 20px);
+  font: 400 14px/1.4 var(--cjk);
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-fy1-android] .studio .sched button {
+  min-width: 44px;
+  min-height: 44px;
+}
+html[data-fy1-android] .studio .sched button:focus-visible {
+  outline: 2px solid var(--android-accent);
+  outline-offset: -2px;
+}
+html[data-fy1-android] .studio .sched :is(.sched-banner,.sched-empty,.sched-foot,.sched-events,.sched-matches) {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+html[data-fy1-android] .studio .sched-banner {
+  flex: none;
+  max-height: 20%;
+  padding: 6px var(--gutter);
+}
+html[data-fy1-android] .studio .sched-empty {
+  padding: var(--gutter);
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  align-content: safe center;
+}
+html[data-fy1-android] .studio .sched-tabs {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+}
+html[data-fy1-android] .studio .sched-events {
+  display: flex;
+  gap: 8px;
+  padding: 2px var(--gutter) 8px;
+  scroll-padding: var(--gutter);
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--android-rule);
+}
+html[data-fy1-android] .studio .sched-events button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  max-width: min(72vw, 260px);
+  padding: 6px 10px;
+  text-align: left;
+  border-radius: 14px;
+  border: 1px solid var(--android-border);
+  background: var(--android-group);
+  color: var(--ash);
+  font: 600 13px/1.3 var(--cjk);
+}
+html[data-fy1-android] .studio .sched-events button[aria-selected='true'] {
+  border-color: var(--appearance-stroke);
+  background: var(--appearance-selected);
+  color: var(--android-accent);
+}
+html[data-fy1-android] .studio .sched-tab-label {
+  display: -webkit-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html[data-fy1-android] .studio .sched :is(span.sched-icon,.match-logo.is-empty) { display: none; }
+html[data-fy1-android] .studio .sched-tabs[data-wide='true'] {
+  grid-template-columns: clamp(208px, 26vw, 304px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+html[data-fy1-android] .studio .sched-tabs[data-wide='true'] .sched-events {
+  flex-direction: column;
+  padding: 6px 12px;
+  border-bottom: 0;
+  border-right: 1px solid var(--android-rule);
+}
+html[data-fy1-android] .studio .sched-tabs[data-wide='true'] .sched-events button {
+  max-width: none;
+  padding-block: 10px;
+}
+html[data-fy1-android] .studio .sched-tabs[data-wide='true'] .sched-tab-label { -webkit-line-clamp: 4; }
+html[data-fy1-android] .studio .sched-pane {
+  gap: 14px;
+  padding: 12px var(--gutter) 20px;
+}
+html[data-fy1-android] .studio .sched-event {
+  font: 650 18px/1.3 var(--cjk);
+  gap: 6px 10px;
+}
+html[data-fy1-android] .studio .sched-section h4 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--android-muted);
+}
+html[data-fy1-android] .studio .sched-list { gap: 10px; }
+html[data-fy1-android] .studio .sched .match {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'when' 'teams' 'meta' 'watch';
+  gap: 10px;
+  border: 1px solid var(--android-border);
+  border-radius: var(--android-card-radius);
+  background: var(--android-group);
+  padding: 12px;
+}
+html[data-fy1-android] .studio .sched .match:not(:has(.match-meta)) {
+  grid-template-areas: 'when' 'teams' 'watch';
+}
+html[data-fy1-android] .studio .sched .match[data-state='live'] { border-color: var(--appearance-stroke); }
+html[data-fy1-android] .studio .sched .match[data-state='finished'] { opacity: 1; }
+html[data-fy1-android] .studio .sched .match-when {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+html[data-fy1-android] .studio .sched .match-when .num { font-size: 13px; }
+html[data-fy1-android] .studio .sched .match-when-meta { gap: 2px 8px; }
+html[data-fy1-android] .studio .sched .match-teams { gap: 6px; }
+html[data-fy1-android] .studio .sched .match-team {
+  gap: 6px;
+  font-size: clamp(14px, 3.5vw, 17px);
+  text-align: right;
+}
+html[data-fy1-android] .studio .sched .match-team.is-right { text-align: left; }
+html[data-fy1-android] .studio .sched .match-score { min-width: 38px; }
+html[data-fy1-android] .studio .sched :is(.match-team-name,.match-title,.match-missing) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+}
+html[data-fy1-android] .studio .sched .match-meta {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  text-align: center;
+}
+html[data-fy1-android] .studio .sched .match-meta > * { max-width: 100%; }
+html[data-fy1-android] .studio .sched .match-title { flex-basis: 100%; }
+html[data-fy1-android] .studio .sched .match-watch {
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px;
+}
+html[data-fy1-android] .studio .sched .match-watch button {
+  flex: 1 1 76px;
+  flex-direction: column;
+  max-width: 190px;
+  height: auto;
+  gap: 2px;
+  padding: 5px;
+  line-height: 1.3;
+  font-size: 14px;
+  border-radius: 13px;
+  background-color: var(--android-field);
+}
+html[data-fy1-android] .studio .sched .match-watch button:disabled {
+  opacity: 1;
+  color: #92a2a5;
+  background: #ffffff08;
+}
+html[data-fy1-android] .studio .sched .match-watch small {
+  font-size: 11px;
+  white-space: normal;
+  max-width: 100%;
+}
+html[data-fy1-android] .studio .sched .sched-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex: none;
+  max-height: max(76px, 26%);
+  gap: 2px 6px;
+  padding: 6px var(--gutter) max(6px, env(safe-area-inset-bottom));
+  font-size: 12px;
+}
+html[data-fy1-android] .studio .sched-foot > p { grid-column: 1; margin: 0; }
+html[data-fy1-android] .studio .sched-foot > [role='status'] { color: var(--android-accent); }
+html[data-fy1-android] .studio .sched-foot .sched-source { min-width: 0; }
+html[data-fy1-android] .studio .sched-foot .btn-quiet {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 44px;
+  height: auto;
+  padding: 6px 9px;
+  background: var(--android-group);
+  border-radius: 13px;
+}
+html[data-fy1-android] .studio .sched-foot:has(> p) .btn-quiet { grid-row: 1 / span 2; }
+html[data-fy1-android] .studio .sched .match-live::before,
+html[data-fy1-android] .studio .sched .sched-major-plate::after { animation: none; }
+
+@media (max-width: 719px), (max-height: 500px) {
+  html[data-fy1-android] .studio .sheet.is-wide:has(> .sched) {
+    width: 100%;
+    height: var(--sched-height);
+    border: 0;
+    border-radius: 0;
+  }
+}
+@media (max-height: 420px) {
+  html[data-fy1-android] .studio .sheet:has(> .sched) > .sheet-head { padding-block: 0; }
+  html[data-fy1-android] .studio .sched-pane { padding-block: 6px; gap: 8px; }
+  html[data-fy1-android] .studio .sched-events { padding-block: 0 4px; }
+  html[data-fy1-android] .studio .sched .match { padding-block: 8px; gap: 5px; }
+  html[data-fy1-android] .studio .sched .match-title { flex-basis: auto; }
+  html[data-fy1-android] .studio .sched .sched-foot { padding-block-start: 2px; }
+}
+@media (min-width: 1024px) {
+  html[data-fy1-android] .studio .sched .match {
+    grid-template-columns: 110px minmax(0, 1fr);
+    grid-template-areas: 'when teams' 'when meta' 'when watch';
+    gap: 8px 14px;
+    padding: 14px 20px;
+  }
+  html[data-fy1-android] .studio .sched .match:not(:has(.match-meta)) {
+    grid-template-areas: 'when teams' 'when watch';
+  }
+  html[data-fy1-android] .studio .sched .match-when {
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,156 @@
+/* Keep the radio separate from the adjacent import/exit touch target. */
+html[data-fy1-android] .studio .intake .slot {
+  height: auto;
+  min-height: 70px;
+  padding: 0;
+  gap: 0;
+}
+html[data-fy1-android] .studio .intake .slot-pick {
+  align-self: stretch;
+  justify-content: center;
+  border-radius: inherit;
+  padding: 8px 12px;
+}
+html[data-fy1-android] .studio .intake .slot-pick:has(+ :is(.slot-unload, .android-slot-import)) {
+  padding-inline-end: 0;
+}
+html[data-fy1-android] .studio .intake .android-slot-import {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  padding-inline: 4px 8px;
+  border-radius: 14px;
+  color: var(--android-accent);
+  font: 650 13px/1.2 var(--cjk);
+  white-space: nowrap;
+}
+html[data-fy1-android] .studio .intake .android-slot-import > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 0 8px 0 6px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 7%);
+}
+html[data-fy1-android] .studio .intake .android-slot-import .icon {
+  width: 16px;
+  height: 16px;
+}
+html[data-fy1-android] .studio .intake .slot[data-selected='true'] .android-slot-import > span {
+  background: var(--android-accent);
+  color: var(--android-on-accent);
+}
+/* Keep the label visible and both actions tappable in a narrow split pane. */
+@media (max-width: 370px) {
+  html[data-fy1-android] .studio .intake .intake-slots { gap: 8px; }
+  html[data-fy1-android] .studio .intake .slot-pick { padding-inline-start: 8px; }
+  html[data-fy1-android] .studio .intake .android-slot-import .icon { display: none; }
+  html[data-fy1-android] .studio .intake .android-slot-import > span { padding-inline: 8px; }
+}
+@media (max-width: 299px) {
+  html[data-fy1-android] .studio .intake .intake-slots { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 840px) and (min-height: 640px) {
+  html[data-fy1-android] .studio .intake .android-slot-import {
+    min-height: 56px;
+    font-size: 15px;
+    padding-inline-end: 12px;
+  }
+  html[data-fy1-android] .studio .intake .android-slot-import > span {
+    min-height: 38px;
+    padding-inline: 9px 12px;
+  }
+}
+html[data-fy1-android] .studio .intake .slot-what { max-width: 100%; }
+html[data-fy1-android] .studio .intake .slot-unload {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--chalk);
+}
+html[data-fy1-android] .studio .intake .slot-unload .icon {
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 10%);
+}
+
+/* Pair search and favorites on phones. History spans the full row. */
+html[data-fy1-android] .studio .intake .intake-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(58px, auto);
+  gap: 10px;
+}
+html[data-fy1-android] .studio .intake-actions .intake-history { grid-column: 1 / -1; }
+html[data-fy1-android] .studio .intake-actions .intake-find {
+  min-height: 58px;
+  padding: 9px 10px;
+  column-gap: 8px;
+  background: var(--appearance-control, #243531);
+  border: 1px solid var(--appearance-stroke, #344343);
+}
+html[data-fy1-android] .studio .intake-actions .intake-find span,
+html[data-fy1-android] .studio .intake-actions .intake-find small {
+  line-height: 1.3;
+  min-width: 0;
+}
+html[data-fy1-android] .studio .intake-actions .intake-find small { color: var(--ash); }
+html[data-fy1-android] .studio .intake .intake-guide,
+html[data-fy1-android] .studio .intake .intake-skip,
+html[data-fy1-android] .studio .intake-bar .icon-btn {
+  min-height: 44px;
+}
+html[data-fy1-android] .studio .intake-bar .icon-btn { min-width: 44px; }
+html[data-fy1-android] .studio .intake .intake-ask > button { min-height: 44px; }
+@media (min-width: 840px) and (min-height: 520px) {
+  /* Size the single tablet column to its labels, including large text. */
+  html[data-fy1-android] .studio .android-intake-scroll .intake-body .intake-actions:has(.intake-history) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(58px, auto);
+    align-content: start;
+    align-self: start;
+    max-height: none;
+  }
+}
+
+/* Size the start action to the available window, not a device model. */
+html[data-fy1-android] .studio .intake .intake-skip.intake-play-circle {
+  --start-size: clamp(72px, 23vw, 92px);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--start-size);
+  height: var(--start-size);
+  min-height: var(--start-size);
+  padding: 0;
+  border-radius: 50%;
+}
+html[data-fy1-android] .studio .intake .intake-play-circle > .icon {
+  width: calc(var(--start-size) * .48);
+  height: calc(var(--start-size) * .48);
+  opacity: 1;
+  position: relative;
+  inset-inline-start: -1px;
+  pointer-events: none;
+}
+@media (max-height: 519px) {
+  html[data-fy1-android] .studio .intake .intake-skip.intake-play-circle { --start-size: 64px; }
+}
+@media (min-width: 840px) and (min-height: 640px) {
+  html[data-fy1-android] .studio .intake .intake-skip.intake-play-circle { --start-size: 96px; }
+  html[data-fy1-android] .studio .android-intake-scroll .intake-title { font-size: clamp(36px, 3.5vw, 44px); }
+  html[data-fy1-android] .studio .android-intake-scroll :is(.intake-brand, .intake-lead, .android-section-title) { font-size: 16px; }
+  html[data-fy1-android] .studio .intake .intake-body :is(.intake-compose, .intake-actions) { padding: clamp(16px, 1.7vw, 24px); }
+  html[data-fy1-android] .studio .intake .intake-body .slot { min-height: 84px; }
+  html[data-fy1-android] .studio .intake .intake-actions .intake-find { min-height: 66px; gap: 3px 12px; }
+  html[data-fy1-android] .studio .intake :is(.intake-find span, .slot-role, .intake-field input) { font-size: 18px; }
+  html[data-fy1-android] .studio .intake :is(.intake-actions .intake-find small, .slot-what, .intake-paste-hint) { font-size: 14px; }
+  html[data-fy1-android] .studio .intake .intake-find > .icon { width: 22px; height: 22px; }
+  html[data-fy1-android] .studio .intake .intake-field :is(.intake-go, .intake-paste) { min-height: 52px; }
+}

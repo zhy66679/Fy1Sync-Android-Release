@@ -1,0 +1,41 @@
+.studio .android-error-log {
+  display: grid;
+  gap: 12px;
+  color: var(--chalk);
+}
+.studio .android-error-log p {
+  margin: 0;
+  padding-inline: 8px;
+  font: 400 14px/1.6 var(--cjk);
+  color: var(--ash);
+}
+.studio .android-error-log [role='status'] { color: var(--android-accent); }
+.studio .android-error-log .log-actions {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.studio .android-error-log .log-actions :is(p,button:only-child) { grid-column: 1 / -1; }
+.studio .android-error-log .log-empty,
+.studio .android-error-log ol {
+  border-radius: var(--android-card-radius);
+  background: var(--android-group);
+  padding-inline: 16px;
+}
+.studio .android-error-log .log-empty { padding-block: 20px; }
+.studio .android-error-log li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 12px 0;
+  color: var(--ash);
+  font-size: 14px;
+  user-select: text;
+}
+.studio .android-error-log li + li { border-top: 1px solid var(--line); }
+.studio .android-error-log strong { color: var(--chalk); font-weight: 650; }
+.studio .android-error-log time { font-variant-numeric: tabular-nums; color: var(--ash-2); }
+@media (min-width: 600px) {
+  .studio .android-error-log time { margin-inline-start: auto; }
+}

@@ -1,0 +1,61 @@
+/* Anchor independently from a folding dock; no clipped options on narrow or rotated screens. */
+html[data-fy1-android] .studio .quality-menu {
+  position: fixed;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom));
+  position-area: none;
+  position-try-fallbacks: none;
+  margin: 0 auto;
+  width: min(340px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: min(72dvh, 540px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  border-radius: 18px;
+}
+html[data-fy1-android] .studio .quality-btn {
+  min-height: 44px;
+  max-width: min(34vw, 174px);
+  border-radius: 12px;
+  touch-action: manipulation;
+}
+html[data-fy1-android] .studio .quality-btn .num {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  line-height: 1.25;
+}
+html[data-fy1-android] .studio .quality-menu .quality-item {
+  flex-shrink: 0;
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  align-items: center;
+  font-size: 14px;
+}
+html[data-fy1-android] .studio .quality-menu .quality-hint {
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+}
+html[data-fy1-android] .studio .quality-lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 6px;
+  padding: 4px 6px;
+}
+html[data-fy1-android] .studio .quality-line {
+  min-height: 44px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--chalk);
+  touch-action: manipulation;
+}
+html[data-fy1-android] .studio .quality-line[aria-checked=true] {
+  border-color: var(--android-accent, var(--chalk));
+  background: color-mix(in srgb, var(--android-accent, var(--chalk)) 15%, transparent);
+  color: var(--android-accent, var(--chalk));
+  font-weight: 700;
+}

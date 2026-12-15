@@ -1,0 +1,797 @@
+/*
+ * Multi-stream BSP split wall and floating windows.
+ *
+ * All panes remain mounted inside stable containers and are placed by absolute geometry in
+ * wall split mode so drag-swaps, focus toggles, and wall <-> floating switches never detach
+ * or reload `<video>` elements.
+ */
+
+.studio .streams-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.studio .streams-primary {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.studio .theater:has(> .streams-stage[data-split]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.studio .theater:has(> .streams-stage[data-split]) > :is(.topbar, .dock) {
+  position: relative;
+  flex: none;
+  padding-block: 8px;
+}
+
+.studio .streams-stage[data-split] {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.studio .streams-stage[data-split] .streams-primary.is-wall-slot {
+  position: absolute;
+  --bar-clearance: 0px;
+  overflow: hidden;
+  container-type: size;
+  background: #000;
+}
+
+.studio .streams-stage[data-split] .pip:not([data-placed='true']) {
+  bottom: 16px;
+  width: min(clamp(180px, 22%, 320px), calc((100cqh - 32px) * 16 / 9), calc(100% - 32px));
+}
+
+.studio .streams-stage[data-split] .is-hidden-by-focus,
+.studio .streams-stage[data-split] [data-hidden-by-focus='true'] {
+  pointer-events: none;
+}
+
+.studio .streams-stage[data-split] .is-focused-slot {
+  box-shadow: none;
+}
+
+.studio .streams-stage[data-swapping='true'] {
+  user-select: none;
+}
+
+.studio .streams-stage .is-swap-source {
+  outline: 2px solid color-mix(in srgb, var(--chalk) 55%, transparent);
+  outline-offset: -2px;
+}
+
+.studio .streams-stage .is-swap-target {
+  outline: 2px solid var(--lock, #52c987);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 9999px rgb(82 201 135 / 12%);
+}
+
+/* ---------- primary pane slot controls (shown on hover/focus in split mode) ---------- */
+
+.studio .xs-primary-slotbar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: rgb(16 16 18 / 80%);
+  border: 1px solid rgb(255 255 255 / 14%);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 140ms var(--ease);
+}
+
+.studio .streams-primary.is-wall-slot:is(:hover, :focus-within) .xs-primary-slotbar,
+.studio .streams-primary.is-focused-slot .xs-primary-slotbar {
+  opacity: 1;
+}
+
+.studio .xs-primary-drag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  height: 24px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--chalk);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.studio .xs-primary-drag:active {
+  cursor: grabbing;
+}
+
+.studio .xs-primary-drag .icon,
+.studio .xs-primary-slotbar .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.studio .xs-primary-slotbar .icon-btn {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------- dividers & 2-axis intersections ---------- */
+
+.studio .xs-divider {
+  position: absolute;
+  background: var(--panel-2);
+  touch-action: none;
+  user-select: none;
+  transition: background 110ms linear;
+}
+
+/* Expand hit target so borderless 0px mode remains easily draggable. */
+.studio .xs-divider::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.studio .streams-stage[data-borderless='true'] .xs-divider {
+  background: transparent;
+}
+
+.studio .xs-divider[aria-orientation='vertical'] {
+  cursor: col-resize;
+}
+
+.studio .xs-divider[aria-orientation='horizontal'] {
+  cursor: row-resize;
+}
+
+.studio .xs-divider:is(:hover, :focus-visible) {
+  background: var(--ash-2);
+}
+
+.studio .xs-intersection {
+  position: absolute;
+  border-radius: 50%;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  background: transparent;
+  transition: background 110ms linear, box-shadow 110ms linear;
+}
+
+.studio .xs-intersection:hover {
+  background: var(--chalk);
+  box-shadow: 0 0 0 3px rgb(243 240 234 / 22%);
+}
+
+/* ---------- swap drag ghost ---------- */
+
+.studio .xs-swap-ghost {
+  position: fixed;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--smoke-deep);
+  border: 1px solid rgb(255 255 255 / 22%);
+  color: var(--chalk);
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 55%);
+}
+
+.studio .xs-swap-ghost .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- empty placeholder slot ---------- */
+
+.studio .xs-empty-slot {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgb(20 20 24 / 92%);
+  border: 1px dashed rgb(255 255 255 / 16%);
+  overflow: hidden;
+}
+
+.studio .streams-stage[data-borderless='true'] .xs-empty-slot {
+  border-style: solid;
+  border-color: rgb(255 255 255 / 8%);
+}
+
+.studio .xs-empty-tools {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.studio .xs-empty-tools .icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+.studio .xs-empty-tools .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.studio .xs-empty-center {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+}
+
+/* ---------- container layers ---------- */
+
+.studio .extra-streams {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.studio .extra-streams > * {
+  pointer-events: auto;
+}
+
+.studio .xs-wall-windows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.studio .xs-wall-windows > * {
+  pointer-events: auto;
+}
+
+.studio .xs-state-error {
+  position: relative;
+  margin: 8px;
+  padding: 8px;
+  max-width: 440px;
+  background: var(--panel);
+  color: var(--drift);
+  z-index: 3;
+  user-select: text;
+}
+
+.studio .xs-notice[role='alert'] {
+  pointer-events: auto;
+  user-select: text;
+}
+
+.studio .xs-notice:has(.error-details) {
+  pointer-events: auto;
+  max-width: calc(100% - 16px);
+  width: max-content;
+  white-space: normal;
+  border-radius: 8px;
+  max-height: calc(100% - 20px);
+  overflow: auto;
+}
+
+.studio .xs-overlay:has(.error-details-panel) {
+  justify-content: flex-start;
+  align-items: stretch;
+  overflow: auto;
+}
+
+/* ---------- the add + layout/combo popover ---------- */
+
+.studio .xs-add {
+  margin: 8px 0;
+  position-area: bottom span-right;
+  width: 420px;
+  max-height: min(82vh, 660px);
+  overflow: auto;
+}
+
+.studio .xs-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.studio .xs-add-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio .xs-add-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.studio .xs-target-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(82 201 135 / 14%);
+  color: var(--lock, #52c987);
+  font-size: 11px;
+}
+
+.studio .xs-panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+.studio .xs-layout-tab,
+.studio .xs-combos-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.studio .xs-preset-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio .xs-preset-heading {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ash);
+}
+
+.studio .xs-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.studio .xs-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 4px;
+  border-radius: 8px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  background: rgb(255 255 255 / 4%);
+  color: var(--ash);
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+  text-align: center;
+  transition: background 110ms linear, border-color 110ms linear, color 110ms linear;
+}
+
+.studio .xs-preset-btn:hover {
+  background: rgb(255 255 255 / 10%);
+  color: var(--chalk);
+}
+
+.studio .xs-preset-btn.is-active {
+  border-color: var(--chalk);
+  background: rgb(255 255 255 / 14%);
+  color: var(--chalk);
+}
+
+.studio .xs-thumb {
+  display: block;
+  flex: none;
+}
+
+.studio .xs-thumb-cell.is-primary {
+  fill: color-mix(in srgb, var(--chalk) 80%, transparent);
+}
+
+.studio .xs-thumb-cell.is-secondary {
+  fill: color-mix(in srgb, var(--drift) 78%, transparent);
+}
+
+.studio .xs-thumb-cell.is-slot {
+  fill: rgb(255 255 255 / 26%);
+}
+
+.studio .xs-overflow-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgb(240 176 63 / 12%);
+  border: 1px solid rgb(240 176 63 / 36%);
+  color: var(--drift);
+  font-size: 12px;
+}
+
+.studio .xs-overflow-confirm p {
+  margin: 0;
+}
+
+.studio .xs-overflow-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.studio .xs-layout-switches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.studio .xs-floating-hint,
+.studio .xs-combo-empty,
+.studio .xs-combo-notice {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.studio .xs-combo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.studio .xs-combo-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 4%);
+  border: 1px solid rgb(255 255 255 / 10%);
+}
+
+.studio .xs-combo-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.studio .xs-combo-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--chalk);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio .xs-combo-rename {
+  width: 100%;
+  height: 24px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.studio .xs-combo-desc {
+  font-size: 11px;
+  color: var(--ash);
+}
+
+.studio .xs-combo-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.studio .xs-combo-actions .icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---------- a stream window (floating or wall-positioned) ---------- */
+
+.studio .xs-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--smoke-deep);
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 55%);
+  outline: none;
+  transition: box-shadow 140ms var(--ease);
+}
+
+.studio .xs-window.is-selected {
+  box-shadow: 0 16px 44px rgb(0 0 0 / 68%);
+}
+
+.studio .xs-window:focus-visible {
+  box-shadow: 0 0 0 2px var(--chalk), 0 14px 40px rgb(0 0 0 / 55%);
+}
+
+.studio .xs-window.is-wall-slot {
+  min-width: 0;
+  min-height: 0;
+  box-shadow: none;
+}
+
+.studio .xs-window.is-wall-slot:focus-visible {
+  outline: 2px solid var(--chalk);
+  outline-offset: -2px;
+}
+
+.studio .xs-window.is-moving {
+  transition: none;
+  user-select: none;
+}
+
+.studio .xs-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 2px 0 10px;
+  flex: none;
+  user-select: none;
+}
+
+.studio .extra-streams .xs-head,
+.studio .xs-window.is-wall-slot:not(.is-focused-slot) .xs-head {
+  cursor: grab;
+  touch-action: none;
+}
+
+.studio .xs-window.is-moving .xs-head {
+  cursor: grabbing;
+}
+
+.studio .xs-role-pill {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--chalk);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.studio .xs-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ash-2);
+}
+
+.studio .xs-dot[data-tone='ok'] {
+  background: var(--lock);
+}
+
+.studio .xs-dot[data-tone='wait'] {
+  background: var(--drift);
+}
+
+.studio .xs-dot[data-tone='bad'] {
+  background: var(--tally);
+}
+
+.studio .xs-platform {
+  flex: none;
+  font-size: 11px;
+  color: var(--ash);
+}
+
+.studio .xs-room {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio .xs-status {
+  flex: none;
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ash);
+}
+
+.studio .xs-head .icon-btn,
+.studio .xs-controls .icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+.studio .xs-head .icon,
+.studio .xs-controls .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.studio .xs-slot-action.is-on {
+  background: var(--chalk);
+  color: var(--ink);
+}
+
+.studio .xs-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+}
+
+.studio .xs-mount {
+  position: absolute;
+  inset: 0;
+}
+
+.studio .xs-mount .media-element {
+  pointer-events: none;
+}
+
+.studio .xs-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  text-align: center;
+  background: rgb(0 0 0 / 55%);
+}
+
+.studio .xs-notice {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  padding: 3px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  background: var(--smoke);
+  backdrop-filter: blur(14px);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.studio .xs-notice.xs-commercial-notice {
+  max-width: calc(100% - 20px);
+  padding: 5px 12px;
+  color: var(--drift);
+  background: var(--smoke-deep);
+  border: 1px solid color-mix(in srgb, var(--drift) 36%, transparent);
+  border-radius: 10px;
+  white-space: normal;
+  text-align: center;
+}
+
+.studio .xs-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  /* Clear of the corner grip. */
+  padding: 0 14px 0 6px;
+  flex: none;
+}
+
+.studio .xs-window.is-wall-slot .xs-controls {
+  height: auto;
+  min-height: 34px;
+  flex-wrap: wrap;
+  padding: 4px 6px;
+}
+
+.studio .xs-window.is-wall-slot .xs-controls > :not(.xs-spacer) {
+  flex: none;
+}
+
+.studio .xs-controls .icon-btn.is-on,
+.studio .xs-controls .btn-quiet.is-on {
+  background: var(--chalk);
+  color: var(--ink);
+}
+
+.studio .xs-controls .btn-quiet.small {
+  height: 26px;
+  padding: 0 8px;
+}
+
+.studio .xs-volume {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 64px;
+  height: 16px;
+  margin: 0;
+  background: linear-gradient(90deg, var(--chalk) var(--fill, 0%), rgb(255 255 255 / 16%) var(--fill, 0%)) center / 100% 3px no-repeat;
+  cursor: pointer;
+}
+
+.studio .xs-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--chalk);
+}
+
+.studio .xs-controls select.xs-quality {
+  width: auto;
+  max-width: 96px;
+  height: 26px;
+  padding: 0 24px 0 8px;
+  font-size: 12px;
+  background-position: calc(100% - 13px) 11px, calc(100% - 8px) 11px;
+}
+
+.studio .xs-spacer {
+  flex: 1;
+}
+
+.studio .xs-problem {
+  padding: 0 10px 8px;
+  flex: none;
+}
+
+/* The corner grip: keep its 16x16 hit target active while revealing the strokes only on hover/drag. */
+.studio .xs-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.studio .xs-resize::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+  background:
+    linear-gradient(135deg, transparent 55%, var(--ash-2) 55%, var(--ash-2) 62%, transparent 62%,
+      transparent 75%, var(--ash-2) 75%, var(--ash-2) 82%, transparent 82%);
+}
+
+.studio .xs-window:is(:hover, .is-moving) .xs-resize::after {
+  opacity: 1;
+}
+
+.studio .xs-resize:hover::after {
+  background:
+    linear-gradient(135deg, transparent 55%, var(--chalk) 55%, var(--chalk) 62%, transparent 62%,
+      transparent 75%, var(--chalk) 75%, var(--chalk) 82%, transparent 82%);
+}

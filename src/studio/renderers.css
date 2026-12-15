@@ -1,0 +1,407 @@
+/* Renderer mechanics: danmaku layer, camera overlay, 8-direction resize handles, and ROI boxes. */
+
+.danmaku-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+  /* Keep scrolling danmaku on its own composited stacking layer above fullscreen video
+     even after top/bottom chrome fades to opacity: 0 and drops backdrop-filter passes. */
+  isolation: isolate;
+  contain: layout style paint;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Outer box holds layout coordinates without creating a stacking context, so the picture
+   can sit below scrolling danmaku (4 < 5) while edge/corner resize handles stay above (8 > 5). */
+.camera-overlay {
+  position: absolute;
+  z-index: auto;
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.camera-body {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  box-shadow: 0 6px 22px rgb(0 0 0 / 55%);
+  cursor: grab;
+  touch-action: none;
+  contain: layout style;
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: box-shadow 180ms ease;
+}
+
+.camera-overlay[data-swappable='true'] .camera-body {
+  cursor: pointer;
+}
+
+.camera-overlay[data-below-danmaku] .camera-body {
+  z-index: 4;
+}
+
+.camera-body:active,
+.camera-overlay[data-dragging='true'] .camera-body {
+  cursor: grabbing;
+}
+
+.camera-overlay:focus-visible .camera-body {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.camera-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.camera-canvas-gpu {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.floating-exit-ghost {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+}
+
+.pip-exit-ghost {
+  z-index: 20;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 12px 36px rgb(0 0 0 / 60%);
+}
+
+.camera-exit-ghost {
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 6px 22px rgb(0 0 0 / 55%);
+}
+
+.camera-switch-badge {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  z-index: 2;
+  display: block;
+  width: fit-content;
+  max-width: calc(100% - 12px);
+  margin: 0 auto;
+  padding: 2px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  background: rgb(16 16 18 / 86%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 45%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.camera-switch-badge[data-alert='true'] {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 48%, transparent);
+  opacity: 1;
+}
+
+.camera-overlay:is(:hover, [data-pointer-inside='true'], :focus-visible):not([data-dragging='true']) .camera-switch-badge {
+  opacity: 1;
+}
+
+.camera-overlay[data-dragging='true'] .camera-switch-badge {
+  opacity: 0;
+}
+
+/* Shared 8-direction resize handles for camera overlay and secondary preview (.pip). */
+.camera-handles,
+.pip-handles {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  contain: layout style;
+}
+
+.camera-handles {
+  backface-visibility: hidden;
+}
+
+.camera-overlay:is(:hover, [data-pointer-inside='true'], :focus-visible, [data-dragging='true']) .camera-handles {
+  will-change: transform;
+}
+
+.camera-handle,
+.pip-handle {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* Four edges: comfortable invisible hit strips inside/outside the frame. */
+:is(.camera-handle, .pip-handle):is([data-handle='n'], [data-handle='s']) {
+  left: 10px;
+  right: 10px;
+  height: 10px;
+  cursor: ns-resize;
+}
+:is(.camera-handle, .pip-handle)[data-handle='n'] { top: -5px; }
+:is(.camera-handle, .pip-handle)[data-handle='s'] { bottom: -5px; }
+
+:is(.camera-handle, .pip-handle):is([data-handle='e'], [data-handle='w']) {
+  top: 10px;
+  bottom: 10px;
+  width: 10px;
+  cursor: ew-resize;
+}
+:is(.camera-handle, .pip-handle)[data-handle='e'] { right: -5px; }
+:is(.camera-handle, .pip-handle)[data-handle='w'] { left: -5px; }
+
+/* Four corners: 18x18 hit targets with crisp L-bracket visual cues on wake/hover. */
+:is(.camera-handle, .pip-handle):is([data-handle='nw'], [data-handle='ne'], [data-handle='sw'], [data-handle='se']) {
+  width: 18px;
+  height: 18px;
+}
+:is(.camera-handle, .pip-handle)[data-handle='nw'] { top: -4px; left: -4px; cursor: nwse-resize; }
+:is(.camera-handle, .pip-handle)[data-handle='ne'] { top: -4px; right: -4px; cursor: nesw-resize; }
+:is(.camera-handle, .pip-handle)[data-handle='sw'] { bottom: -4px; left: -4px; cursor: nesw-resize; }
+:is(.camera-handle, .pip-handle)[data-handle='se'] { bottom: -4px; right: -4px; cursor: nwse-resize; }
+
+:is(.camera-handle, .pip-handle):is([data-handle='nw'], [data-handle='ne'], [data-handle='sw'], [data-handle='se'])::after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border-color: rgb(255 255 255 / 92%);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 90%));
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+}
+
+:is(.camera-handle, .pip-handle)[data-handle='nw']::after { top: 4px; left: 4px; border-top-width: 2px; border-left-width: 2px; }
+:is(.camera-handle, .pip-handle)[data-handle='ne']::after { top: 4px; right: 4px; border-top-width: 2px; border-right-width: 2px; }
+:is(.camera-handle, .pip-handle)[data-handle='sw']::after { bottom: 4px; left: 4px; border-bottom-width: 2px; border-left-width: 2px; }
+:is(.camera-handle, .pip-handle)[data-handle='se']::after { bottom: 4px; right: 4px; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* Show the 4 corner resize cues strictly on small-window hover, keyboard focus-visible, or active drag. */
+.camera-overlay:is(:hover, [data-pointer-inside='true'], :focus-visible, [data-dragging='true']) .camera-handle::after,
+.pip:is(:hover, :has(:focus-visible), [data-dragging='true']) .pip-handle::after {
+  opacity: 1;
+}
+
+.danmaku-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: pre;
+  font-weight: 700;
+  text-shadow: 1px 1px 2px rgb(0 0 0 / 90%), 0 0 3px rgb(0 0 0 / 70%);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.danmaku-layer[data-perf-mode='on'] .danmaku-item {
+  text-shadow: 0 1px 1px rgb(0 0 0 / 88%);
+  will-change: auto;
+}
+
+.danmaku-item.is-self {
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: 1.5px solid currentColor;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%), 0 1px 4px rgb(0 0 0 / 45%);
+}
+
+.danmaku-item.is-quick-fade,
+.danmaku-item.is-boomerang {
+  pointer-events: none;
+}
+
+.danmaku-item.is-boomerang {
+  border-color: var(--warn, #f0b03f);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 60%), 0 4px 16px rgb(240 176 63 / 36%);
+}
+
+.roi-window {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 60%), 0 0 0 9999px rgb(0 0 0 / 35%);
+  cursor: move;
+  touch-action: none;
+}
+
+.roi-window--mask {
+  border: 1.5px dashed color-mix(in srgb, var(--warn) 78%, var(--accent));
+  background: repeating-linear-gradient(-45deg, rgb(240 176 63 / 24%) 0 6px, rgb(13 13 15 / 50%) 6px 12px);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 65%);
+}
+
+.roi-window--mask.is-selected {
+  z-index: 2;
+  border: 1.5px solid var(--warn);
+  background: repeating-linear-gradient(-45deg, rgb(240 176 63 / 34%) 0 6px, rgb(13 13 15 / 56%) 6px 12px);
+}
+
+.roi-window--mask .roi-handle {
+  background: var(--warn);
+}
+
+.roi-window:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.roi-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border: 1px solid #000;
+  touch-action: none;
+}
+
+.roi-handle-nw {
+  top: -5px;
+  left: -5px;
+  cursor: nwse-resize;
+}
+
+.roi-handle-n {
+  top: -5px;
+  left: calc(50% - 5px);
+  cursor: ns-resize;
+}
+
+.roi-handle-ne {
+  top: -5px;
+  right: -5px;
+  cursor: nesw-resize;
+}
+
+.roi-handle-e {
+  top: calc(50% - 5px);
+  right: -5px;
+  cursor: ew-resize;
+}
+
+.roi-handle-se {
+  bottom: -5px;
+  right: -5px;
+  cursor: nwse-resize;
+}
+
+.roi-handle-s {
+  bottom: -5px;
+  left: calc(50% - 5px);
+  cursor: ns-resize;
+}
+
+.roi-handle-sw {
+  bottom: -5px;
+  left: -5px;
+  cursor: nesw-resize;
+}
+
+.roi-handle-w {
+  top: calc(50% - 5px);
+  left: -5px;
+  cursor: ew-resize;
+}
+
+.roi-window[data-flush-w='true'] :is(.roi-handle-w, .roi-handle-nw, .roi-handle-sw) {
+  left: -1px;
+}
+
+.roi-window[data-flush-n='true'] :is(.roi-handle-n, .roi-handle-nw, .roi-handle-ne) {
+  top: -1px;
+}
+
+.roi-window[data-flush-e='true'] :is(.roi-handle-e, .roi-handle-ne, .roi-handle-se) {
+  right: -1px;
+}
+
+.roi-window[data-flush-s='true'] :is(.roi-handle-s, .roi-handle-sw, .roi-handle-se) {
+  bottom: -1px;
+}
+
+.roi-size {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 75%);
+  color: var(--text);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.roi-size[data-size-pos='below'] {
+  top: calc(100% + 4px);
+}
+
+.roi-size[data-size-pos='inside'] {
+  top: 4px;
+  left: 4px;
+}
+
+.roi-size[data-size-align='end'] {
+  left: auto;
+  right: 0;
+}
+
+.roi-size[data-size-pos='inside'][data-size-align='end'] {
+  left: auto;
+  right: 4px;
+}
+
+.roi-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.roi-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.roi-field input {
+  padding: 4px 5px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- zhy adaptation: independent dual-track mark, not upstream desktop artwork. -->
+    <item type="mipmap" name="ic_launcher">@mipmap/fy1sync_zhy</item>
+</resources>

@@ -1,0 +1,63 @@
+html[data-fy1-android] .studio .android-source-progress {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 30px;
+  max-width: 100%;
+  color: #f5f5f5;
+  font: 550 13px/1.45 var(--cjk);
+  overflow-wrap: anywhere;
+}
+html[data-fy1-android] .studio .intake .android-source-progress small {
+  display: block;
+  color: var(--android-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+html[data-fy1-android] .studio .android-source-spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #ffffff3b;
+  border-top-color: var(--android-accent, #fff);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-fy1-android] .studio .android-source-spinner { animation: fy1-load-turn .9s linear infinite; }
+}
+@keyframes fy1-load-turn { to { transform: rotate(1turn); } }
+html[data-fy1-android] .studio .android-loading-overlay {
+  position: absolute;
+  z-index: 30;
+  top: 43%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 4px 13px;
+  background: rgb(18 18 22 / 88%);
+  border: 1px solid #ffffff20;
+  border-radius: 17px;
+  pointer-events: none;
+}
+html[data-fy1-android] .studio .theater:has(.pop[data-open]) .android-loading-overlay {
+  display: none;
+}
+
+/* Reserve a separate row for "Add room" while the player is still empty. */
+html[data-fy1-android] .studio .theater-empty:has(.android-loading-overlay) {
+  align-content: center;
+  row-gap: 10px;
+}
+html[data-fy1-android] .studio .theater-empty .android-loading-overlay {
+  position: static;
+  transform: none;
+}
+@media (max-height: 400px) {
+  html[data-fy1-android] .studio .theater-empty:has(.android-loading-overlay) { row-gap: 5px; }
+  html[data-fy1-android] .studio .android-loading-overlay .android-source-progress { min-height: 20px; }
+}
+html[data-fy1-android] .studio .intake-field .btn-quiet {
+  min-height: 44px;
+  flex: none;
+}

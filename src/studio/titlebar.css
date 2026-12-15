@@ -1,0 +1,154 @@
+/*
+ * The page-drawn title bar, caption buttons included. It lives outside .studio, so it carries
+ * the tokens it needs. Pages sit below it only while it is drawn (`data-titlebar='custom'`).
+ */
+
+.titlebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--titlebar-h);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 0 12px;
+  color: #9a9893;
+  background: #0d0d0f;
+  font: 500 12px/1 'Studio Sans', -apple-system, 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+/* Native traffic lights occupy the first 78px, including their drag-safe margin. */
+.titlebar[data-platform='mac'] {
+  padding-left: 82px;
+  padding-right: 12px;
+}
+
+.titlebar-mark {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-right: -2px;
+}
+
+.titlebar-name {
+  color: #f3f0ea;
+  font-family: 'Studio Display', 'Studio Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.02em;
+}
+
+.titlebar-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titlebar-tag {
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid rgb(240 176 63 / 42%);
+  background: rgb(240 176 63 / 14%);
+  color: #f4c66b;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 320px;
+}
+
+/* Every page sits below the strip while it is drawn. */
+html {
+  --titlebar-h: 32px;
+}
+
+html[data-titlebar='custom'] :is(.studio, .page-loading, .crash) {
+  top: var(--titlebar-h);
+}
+
+/* A modal sheet is centred in the area below the strip, which stays draggable above it. */
+html[data-titlebar='custom'] .studio {
+  --sheet-top: var(--titlebar-h);
+}
+
+/* Clear the 32px strip offset immediately during HTML fullscreen before IPC state arrives. */
+html[data-titlebar='custom'] .studio:fullscreen {
+  top: 0;
+  --sheet-top: 0px;
+}
+
+html:has(:fullscreen) .titlebar {
+  display: none;
+}
+
+.titlebar[data-focused='false'] :is(.titlebar-name, .titlebar-mark, .titlebar-btn) {
+  opacity: 0.5;
+}
+
+/* Caption buttons, sized and tinted like Windows' own: grey wash on hover, red for close. */
+.titlebar-controls {
+  display: flex;
+  margin-left: auto;
+  height: 100%;
+  -webkit-app-region: no-drag;
+}
+
+.titlebar-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+  padding: 0;
+  color: #f3f0ea;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  transition: background 90ms linear;
+}
+
+.titlebar-btn svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.titlebar-btn.is-close svg {
+  shape-rendering: geometricPrecision;
+}
+
+.titlebar-btn:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.titlebar-btn:active {
+  background: rgb(255 255 255 / 18%);
+}
+
+.titlebar-btn.is-close:hover {
+  color: #fff;
+  background: #c42b1c;
+}
+
+.titlebar-btn.is-close:active {
+  background: #b22a1d;
+}
+
+.titlebar-btn:focus-visible {
+  outline: 1px solid #f3f0ea;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titlebar-btn { transition: none; }
+}

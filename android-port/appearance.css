@@ -1,0 +1,116 @@
+/* Rendered only by the Android entry point. Never tint video, live status or errors. */
+html[data-fy1-android] .studio .intake[role='dialog'] {
+  background: radial-gradient(75% 68% at 20% 8%, var(--appearance-glow) 0%, transparent 72%), #101517;
+}
+html[data-fy1-android] .studio .intake .slot[data-selected='true'] {
+  background: var(--appearance-selected);
+  box-shadow: inset 0 0 0 1px var(--appearance-line);
+}
+html[data-fy1-android] .studio .intake-compose { border-color: var(--appearance-stroke); }
+html[data-fy1-android] .studio .intake-field:not(:focus-within) {
+  background: var(--appearance-field);
+  border-color: var(--appearance-stroke);
+}
+html[data-fy1-android] .studio :is(.android-timeline-preview, .android-rewind) {
+  background: var(--appearance-control);
+  color: #f5f6f8;
+}
+html[data-fy1-android] .studio .settings-tab-indicator,
+html[data-fy1-android] .studio .switch input:checked + .switch-track,
+html[data-fy1-android] .studio .btn-solid:not(.is-danger):not(:disabled) {
+  background: var(--android-accent);
+  color: var(--android-on-accent);
+}
+html[data-fy1-android] .studio .switch input:checked + .switch-track::after { background: var(--android-on-accent); }
+html[data-fy1-android] .studio .side-nav .side-tab-indicator { background: var(--appearance-selected); }
+html[data-fy1-android] .studio :is(.settings-tabs, .side-nav) [role='tab'].is-on { color: var(--android-accent); }
+
+.studio .appearance { display: grid; min-width: 0; gap: 8px; font-size: 14px; }
+.studio .appearance-heading { display: flex; align-items: center; justify-content: space-between; }
+.studio .appearance-heading button { min-height: 44px; color: var(--android-accent); padding-inline: 8px; }
+.studio .appearance-palette {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-block-end: 14px;
+}
+@media (min-width: 850px) {
+  .studio .appearance-palette { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.studio .appearance-palette button {
+  border: 1px solid transparent;
+  border-radius: 14px;
+  min-height: 72px;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #e3e6ea;
+  background: #ffffff09;
+  font-size: 13px;
+}
+.studio .appearance-palette button[aria-pressed='true'] {
+  border-color: var(--android-accent);
+  background: var(--appearance-selected);
+  color: white;
+}
+.studio .appearance :is(button, label) span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  color: #11171c;
+  font: 700 16px/1 sans-serif;
+}
+.studio .appearance-hue {
+  appearance: none;
+  margin: 0;
+  width: 100%;
+  height: 44px;
+  touch-action: pan-y;
+  background: transparent;
+}
+.studio .appearance-hue::-webkit-slider-runnable-track {
+  height: 12px;
+  background: linear-gradient(to right, #fa8080, #fafa80, #80fa80, #80fafa, #8080fa, #fa80fa, #fa8080);
+  border-radius: 14px;
+}
+.studio .appearance-hue::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-block-start: -6px;
+  border-radius: 50%;
+  border: 3px solid white;
+  background: transparent;
+  box-shadow: 0 1px 4px #0009, inset 0 0 0 1px #0003;
+}
+.studio .appearance-hex { display: flex; gap: 8px; min-width: 0; }
+.studio .appearance-hex label {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  min-width: 0;
+  padding-inline: 12px;
+  gap: 10px;
+  flex: 1;
+  background: var(--appearance-field);
+  border: 1px solid var(--appearance-stroke);
+}
+.studio .appearance-hex label:focus-within { border-color: var(--android-accent); }
+.studio .appearance-hex input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  outline: 0;
+  color: #f5f6f8;
+  font: 16px monospace;
+  background: transparent;
+}
+.studio .appearance-hex button { min-height: 44px; padding-inline: 16px; border-radius: 12px; }
+.studio .appearance p { color: #c0c5ca; font-size: 12px; margin: 0; line-height: 1.6; }
